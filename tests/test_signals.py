@@ -73,3 +73,12 @@ def test_workflow_crons_match_script():
     from pathlib import Path
     yml = (Path(__file__).parent.parent / ".github/workflows/scan.yml").read_text()
     assert set(re.findall(r'cron: "([^"]+)"', yml)) == set(SCHEDULES)
+
+
+def test_name_matching():
+    from scanner.universe import _match_names
+    pool = {"AAPL": "Apple Inc.", "APLE": "Apple Hospitality REIT, Inc. Common Shares",
+            "DIS": "The Walt Disney Company", "AMD": "Advanced Micro Devices, Inc. - Common Stock",
+            "GOOGL": "Alphabet Inc. - Class A Common Stock", "GOOG": "Alphabet Inc. - Class C Capital Stock"}
+    m = _match_names(["Apple", "Disney", "AMD", "Alphabet"], pool)
+    assert set(m) == {"AAPL", "DIS", "AMD", "GOOGL", "GOOG"}

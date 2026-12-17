@@ -1,7 +1,8 @@
 # Golden Cross Scanner
 
-Scans the S&P 500, Nasdaq-100, Dow 30, TSX 60, Russell 2000 and every NASDAQ-listed stock, plus the
-major indexes and index/sector ETFs, for **golden crosses** (50-day SMA crossing above the 200-day SMA).
+Scans every US-listed stock (all of NASDAQ, NYSE and NYSE American, which covers the S&P 500, Nasdaq-100,
+Dow 30 and Russell 2000) plus the TSX 60, the major indexes themselves and the index/sector ETFs (about 6,000 tickers,
+around 6 minutes per run), for **golden crosses** (50-day SMA crossing above the 200-day SMA).
 It emails you three times every trading day:
 
 | Run | New York time |
@@ -43,9 +44,10 @@ the index/ETF watchlist. Run times are in `.github/workflows/scan.yml` and `scan
 
 ## Things to know
 
-- **Data source:** Yahoo Finance daily prices via `yfinance`. Index members come from Wikipedia (S&P 500,
-  Nasdaq-100, Dow, TSX 60), iShares IWM holdings (Russell 2000) and nasdaqtrader.com (NASDAQ). If a source is
-  down, the last saved list in `data/universe.json` is used and the email says so.
+- **Data source:** Yahoo Finance daily prices via `yfinance`. The stock lists come from nasdaqtrader.com
+  (every NASDAQ and NYSE listing) and Wikipedia (S&P 500, TSX 60). The Nasdaq-100, Dow 30 and Russell 2000
+  (iShares) lists are used only to label each stock's indexes. If a source is down, the last saved list in
+  `data/universe.json` is used, and the email says so when that changes what gets scanned.
 - **Intraday runs** use the current price as today's close, so a cross shown at midday can still reverse by 4 PM.
   The pre-open run uses yesterday's close.
 - **FinViz:** each US ticker links to its FinViz page (`fv`). FinViz isn't scraped, because its terms forbid
