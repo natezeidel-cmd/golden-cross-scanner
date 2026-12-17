@@ -1,0 +1,65 @@
+# Golden Cross Scanner
+
+Scans the S&P 500, Nasdaq-100, Dow 30, TSX 60, Russell 2000 and every NASDAQ-listed stock, plus the
+major indexes and index/sector ETFs, for **golden crosses** (50-day SMA crossing above the 200-day SMA).
+It emails you three times every trading day:
+
+| Run | New York time |
+|---|---|
+| Before the open | 8:40 AM |
+| Midday | 12:40 PM |
+| Before the close | 3:10 PM |
+
+Each email has two lists, for indexes/ETFs and for stocks:
+
+- **Approaching a cross**: the 50-day is below the 200-day, within 1%, and the gap has been narrowing over the last
+  5 trading days. Includes a rough estimate of the days until the cross.
+- **Recently crossed**: the cross happened within the last 5 trading days and the 50-day is still above.
+  Crosses that happened today are tagged.
+
+The full results are attached as a CSV. Runs are skipped on weekends and NYSE holidays.
+
+It runs on **GitHub Actions** (free for this usage), so it keeps working without your computer or Claude.
+
+## Setup (about 5 minutes)
+
+1. **Make a Gmail app password.** At https://myaccount.google.com/apppasswords create one named
+   "Golden cross scanner". It needs 2-Step Verification turned on. Copy the 16-character password.
+2. **Add repository secrets.** In this repo on GitHub, go to Settings → Secrets and variables → Actions →
+   New repository secret, and add:
+   - `GMAIL_ADDRESS`: the Gmail address that sends the email
+   - `GMAIL_APP_PASSWORD`: the app password from step 1
+   - `EMAIL_TO` (optional): where to send it, if different. Comma-separate several addresses.
+3. **Test it.** Go to Actions → Golden cross scan → Run workflow. You should get an email within about 10–15 minutes.
+   Tick "dry run" to skip the email and download the report from the run page instead.
+
+The schedule then runs automatically on its own.
+
+## Changing the settings
+
+Settings are in `scanner/config.py`: moving-average lengths, the "approaching" %, the "recent" window,
+the price/volume noise filter (by default stocks under $1 or under 100K average daily volume are skipped), and
+the index/ETF watchlist. Run times are in `.github/workflows/scan.yml` and `scanner/main.py` (keep both in sync).
+
+## Things to know
+
+- **Data source:** Yahoo Finance daily prices via `yfinance`. Index members come from Wikipedia (S&P 500,
+  Nasdaq-100, Dow, TSX 60), iShares IWM holdings (Russell 2000) and nasdaqtrader.com (NASDAQ). If a source is
+  down, the last saved list in `data/universe.json` is used and the email says so.
+- **Intraday runs** use the current price as today's close, so a cross shown at midday can still reverse by 4 PM.
+  The pre-open run uses yesterday's close.
+- **FinViz:** each US ticker links to its FinViz page (`fv`). FinViz isn't scraped, because its terms forbid
+  automated access and its free data is delayed. Its moving averages match Yahoo's.
+- **GitHub schedules can run 5–30 minutes late** at busy times. That's why the pre-close run starts at 3:10.
+- GitHub pauses scheduled workflows in repos with no activity for 60 days. The scanner commits refreshed ticker
+  lists, which usually keeps the repo active. If the emails stop, check the Actions tab for a re-enable button.
+
+Not investment advice.
+
+## Running locally
+
+```bash
+pip install -r requirements.txt
+DRY_RUN=1 FORCE=1 python -m scanner.main   # writes out/report.html and out/golden_crosses.csv
+python -m pytest
+```

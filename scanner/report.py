@@ -1,0 +1,130 @@
+"""Builds the HTML email and CSV attachment."""
+from __future__ import annotations
+
+import html
+import io
+
+import pandas as pd
+
+from . import config
+
+SLOT_TITLES = {
+    "pre-open": "Before the open",
+    "midday": "Midday",
+    "pre-close": "Before the close",
+    "manual": "Manual run",
+}
+
+CSS = """
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a1a;max-width:900px}
+h2{margin:24px 0 6px;font-size:18px} h3{margin:18px 0 6px;font-size:15px}
+p.note{color:#555;font-size:13px;margin:4px 0 10px}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th{background:#f2f4f7;text-align:left;padding:6px 8px;border-bottom:1px solid #d0d5dd}
+td{padding:5px 8px;border-bottom:1px solid #eaecf0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600}
+.today{background:#dcfae6;color:#067647} .soon{background:#fef0c7;color:#93370d}
+.warn{background:#fef3f2;border:1px solid #fecdca;padding:8px 10px;font-size:13px;border-radius:6px}
+a{color:#175cd3;text-decoration:none}
+"""
+
+
+def _links(t: str) -> str:
+    y = f'<a href="https://finance.yahoo.com/quote/{html.escape(t)}">{html.escape(t)}</a>'
+    if t.startswith("^") or "." in t:
+        return y
+    return y + f' <a href="https://finviz.com/quote.ashx?t={html.escape(t)}" style="font-size:11px">fv</a>'
+
+
+def _fmt_vol(v):
+    if v is None or pd.isna(v):
+        return ""
+    for unit, div in (("B", 1e9), ("M", 1e6), ("K", 1e3)):
+        if v >= div:
+            return f"{v / div:.1f}{unit}"
+    return f"{v:.0f}"
+
+
+def _crossed_table(df: pd.DataFrame) -> str:
+    rows = []
+    for _, r in df.head(config.MAX_ROWS).iterrows():
+        tag = '<span class="tag today">today</span>' if r.days_since_cross == 0 else f"{int(r.days_since_cross)}d ago"
+        rows.append(
+            f"<tr><td>{_links(r.ticker)}</td><td>{html.escape(str(r.name_)[:40])}</td>"
+            f"<td>{html.escape(r.indexes)}</td><td>{r.cross_date}</td><td>{tag}</td>"
+            f"<td class=num>{r.price:,.2f}</td><td class=num>+{r.gap_pct:.2f}%</td>"
+            f"<td class=num>{_fmt_vol(r.avg_volume)}</td></tr>"
+        )
+    return ("<table><tr><th>Ticker</th><th>Name</th><th>Index</th><th>Cross date</th><th>When</th>"
+            f"<th>Price</th><th>{config.FAST_MA} vs {config.SLOW_MA}</th><th>Avg vol</th></tr>"
+            + "".join(rows) + "</table>")
+
+
+def _approach_table(df: pd.DataFrame) -> str:
+    rows = []
+    for _, r in df.head(config.MAX_ROWS).iterrows():
+        est = r.est_days_to_cross
+        if est <= 3:
+            est_s = f'<span class="tag soon">~{max(est, 0.5):.0f}d</span>' if est >= 0.5 else '<span class="tag soon">&lt;1d</span>'
+        else:
+            est_s = f"~{est:.0f}d"
+        rows.append(
+            f"<tr><td>{_links(r.ticker)}</td><td>{html.escape(str(r.name_)[:40])}</td>"
+            f"<td>{html.escape(r.indexes)}</td><td class=num>{r.gap_pct:.2f}%</td>"
+            f"<td class=num>+{r.gap_change_pct:.2f}%</td><td>{est_s}</td>"
+            f"<td class=num>{r.price:,.2f}</td><td class=num>{_fmt_vol(r.avg_volume)}</td></tr>"
+        )
+    return ("<table><tr><th>Ticker</th><th>Name</th><th>Index</th><th>Gap now</th>"
+            f"<th>Closed in {config.TREND_DAYS}d</th><th>Est. cross</th><th>Price</th><th>Avg vol</th></tr>"
+            + "".join(rows) + "</table>")
+
+
+def _section(title: str, df: pd.DataFrame, kind: str, empty: str) -> str:
+    out = f"<h3>{title} ({len(df)})</h3>"
+    if df.empty:
+        return out + f'<p class="note">{empty}</p>'
+    if len(df) > config.MAX_ROWS:
+        out += f'<p class="note">Showing the first {config.MAX_ROWS}; all {len(df)} are in the attached CSV.</p>'
+    return out + (_crossed_table(df) if kind == "crossed" else _approach_table(df))
+
+
+def build(results: pd.DataFrame, slot: str, run_time: str, stats: dict, warnings: list[str]):
+    """Return (subject, html_body, csv_bytes)."""
+    crossed = results[results.status == "crossed"].sort_values(["days_since_cross", "avg_volume"], ascending=[True, False])
+    approaching = results[results.status == "approaching"].sort_values("est_days_to_cross")
+
+    idx_c = crossed[crossed.is_watchlist]
+    idx_a = approaching[approaching.is_watchlist]
+    stk_c = crossed[~crossed.is_watchlist]
+    stk_a = approaching[~approaching.is_watchlist]
+    today_n = int((crossed.days_since_cross == 0).sum())
+
+    subject = (f"Golden cross scan ({SLOT_TITLES.get(slot, slot)}): "
+               f"{len(crossed)} crossed{f' ({today_n} today)' if today_n else ''}, {len(approaching)} approaching")
+
+    parts = [f"<html><head><style>{CSS}</style></head><body>",
+             f"<h2>Golden cross scan: {SLOT_TITLES.get(slot, slot)}</h2>",
+             f'<p class="note">{html.escape(run_time)}. {stats["scanned"]:,} tickers scanned '
+             f'({stats["filtered"]:,} skipped by price/volume filter, {stats["no_data"]:,} without enough data). '
+             f'Golden cross = {config.FAST_MA}-day SMA crossing above the {config.SLOW_MA}-day SMA. '
+             f'Approaching = within {config.APPROACH_PCT:g}% and the gap narrowing over {config.TREND_DAYS} days. '
+             f'Recent = crossed within {config.RECENT_DAYS} trading days. '
+             'During market hours today\'s price counts as today\'s close, so intraday crosses can still reverse by 4pm.</p>']
+    if warnings:
+        parts.append('<div class="warn">' + "<br>".join(html.escape(w) for w in warnings) + "</div>")
+
+    parts.append("<h2>Indexes &amp; ETFs</h2>")
+    parts.append(_section("Recently crossed", idx_c, "crossed", "None of the tracked indexes crossed recently."))
+    parts.append(_section("Approaching a cross", idx_a, "approaching", "None of the tracked indexes are close to a cross."))
+    parts.append("<h2>Stocks</h2>")
+    parts.append(_section("Approaching a cross", stk_a, "approaching", "No stocks are close to a cross."))
+    parts.append(_section("Recently crossed", stk_c, "crossed", "No stocks crossed recently."))
+    parts.append('<p class="note">Est. cross is a straight-line projection of the recent gap trend, not a prediction. '
+                 "Not investment advice.</p></body></html>")
+
+    buf = io.StringIO()
+    cols = ["ticker", "name_", "indexes", "status", "cross_date", "days_since_cross", "est_days_to_cross",
+            "price", "fast_ma", "slow_ma", "gap_pct", "gap_change_pct", "avg_volume", "date"]
+    pd.concat([crossed, approaching])[cols].rename(columns={"name_": "name"}).round(4).to_csv(buf, index=False)
+    return subject, "".join(parts), buf.getvalue().encode()

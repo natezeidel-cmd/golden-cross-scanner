@@ -1,0 +1,68 @@
+"""Golden-cross detection on a daily close series."""
+from __future__ import annotations
+
+import math
+
+import pandas as pd
+
+from . import config
+
+
+def analyze(close: pd.Series, volume: pd.Series | None = None) -> dict | None:
+    """Return a dict describing the ticker's state, or None if there is too little data.
+
+    status is one of: "crossed" (golden cross within RECENT_DAYS, fast MA still above),
+    "approaching" (fast MA below, within APPROACH_PCT and gap narrowing), or None.
+    """
+    close = close.dropna()
+    need = config.SLOW_MA + max(config.TREND_DAYS, config.RECENT_DAYS) + 2
+    if len(close) < need:
+        return None
+
+    fast = close.rolling(config.FAST_MA).mean()
+    slow = close.rolling(config.SLOW_MA).mean()
+    diff = (fast - slow).dropna()
+    if len(diff) < max(config.TREND_DAYS, config.RECENT_DAYS) + 2:
+        return None
+
+    price = float(close.iloc[-1])
+    f, s, d = float(fast.iloc[-1]), float(slow.iloc[-1]), float(diff.iloc[-1])
+    gap_pct = d / s * 100 if s else math.nan
+
+    avg_vol = None
+    if volume is not None:
+        v = volume.reindex(close.index).dropna()
+        if len(v):
+            avg_vol = float(v.iloc[-20:].mean())
+
+    # Change in the gap per day over the trend window (positive = fast MA catching up).
+    d_then = float(diff.iloc[-1 - config.TREND_DAYS])
+    rate = (d - d_then) / config.TREND_DAYS
+
+    result = {
+        "date": close.index[-1].date().isoformat(),
+        "price": price,
+        "fast_ma": f,
+        "slow_ma": s,
+        "gap_pct": gap_pct,
+        "gap_change_pct": (d - d_then) / s * 100 if s else math.nan,
+        "avg_volume": avg_vol,
+        "status": None,
+        "cross_date": None,
+        "days_since_cross": None,
+        "est_days_to_cross": None,
+    }
+
+    if d > 0:
+        # Look for an upward cross in the last RECENT_DAYS bars.
+        window = diff.iloc[-(config.RECENT_DAYS + 2):]
+        for i in range(len(window) - 1, 0, -1):
+            if window.iloc[i - 1] <= 0 < window.iloc[i]:
+                result["status"] = "crossed"
+                result["cross_date"] = window.index[i].date().isoformat()
+                result["days_since_cross"] = len(window) - 1 - i
+                break
+    elif abs(gap_pct) <= config.APPROACH_PCT and rate > 0:
+        result["status"] = "approaching"
+        result["est_days_to_cross"] = -d / rate
+    return result

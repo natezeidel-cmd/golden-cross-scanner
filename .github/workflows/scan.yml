@@ -1,0 +1,60 @@
+name: Golden cross scan
+
+on:
+  schedule:
+    # Times are UTC. Each slot has a summer (EDT) and winter (EST) line; the script
+    # runs only the one that matches New York time. Keep in sync with scanner/main.py.
+    - cron: "40 12 * * 1-5"  # 8:40 ET before the open (EDT)
+    - cron: "40 13 * * 1-5"  # 8:40 ET before the open (EST)
+    - cron: "40 16 * * 1-5"  # 12:40 ET midday (EDT)
+    - cron: "40 17 * * 1-5"  # 12:40 ET midday (EST)
+    - cron: "10 19 * * 1-5"  # 3:10 ET before the close (EDT)
+    - cron: "10 20 * * 1-5"  # 3:10 ET before the close (EST)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Skip the email and save the report as a downloadable artifact"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to save the refreshed ticker lists in data/universe.json
+
+concurrency:
+  group: golden-cross-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Scan and email
+        env:
+          CRON: ${{ github.event.schedule }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python -m scanner.main
+      - name: Save report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: out/
+          if-no-files-found: ignore
+      - name: Save refreshed ticker lists
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898237+github-actions[bot]@users.noreply.github.com"
+          git add data/universe.json
+          git diff --cached --quiet || (git commit -m "Refresh index ticker lists" && git push) || true

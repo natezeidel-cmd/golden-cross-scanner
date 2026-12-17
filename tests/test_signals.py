@@ -1,0 +1,75 @@
+from datetime import datetime
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from scanner import signals
+from scanner.main import SCHEDULES, decide_slot, ET
+
+
+def series(values):
+    idx = pd.bdate_range("2025-01-01", periods=len(values))
+    return pd.Series(values, index=idx, dtype=float)
+
+
+def make_cross_at(days_ago):
+    """Long decline then a rally; trim so the 50/200 cross lands `days_ago` bars from the end."""
+    vals = np.concatenate([np.linspace(100, 60, 220), np.linspace(60, 140, 200)])
+    s = series(vals)
+    diff = (s.rolling(50).mean() - s.rolling(200).mean()).dropna()
+    cross_pos = next(i for i in range(1, len(diff)) if diff.iloc[i - 1] <= 0 < diff.iloc[i])
+    end = s.index.get_loc(diff.index[cross_pos]) + days_ago + 1
+    return s.iloc[:end]
+
+
+@pytest.mark.parametrize("days_ago", [0, 2, 5])
+def test_recent_cross(days_ago):
+    r = signals.analyze(make_cross_at(days_ago))
+    assert r["status"] == "crossed"
+    assert r["days_since_cross"] == days_ago
+
+
+def test_old_cross_not_reported():
+    assert signals.analyze(make_cross_at(6))["status"] is None
+
+
+def test_approaching():
+    s = make_cross_at(0)
+    # Walk back until the gap is negative but within 1%.
+    for cut in range(1, 60):
+        r = signals.analyze(s.iloc[:-cut])
+        if r["gap_pct"] < 0 and abs(r["gap_pct"]) <= 1.0:
+            assert r["status"] == "approaching"
+            assert r["est_days_to_cross"] > 0
+            return
+    pytest.fail("never found an approaching window")
+
+
+def test_widening_gap_is_not_approaching():
+    # Steady decline: fast MA below slow and moving away.
+    s = series(np.linspace(100, 99, 300))
+    s.iloc[-60:] = np.linspace(99, 98.5, 60)
+    r = signals.analyze(s)
+    assert r["status"] is None
+
+
+def test_too_short():
+    assert signals.analyze(series(np.arange(100))) is None
+
+
+def test_slots_follow_dst():
+    summer = datetime(2026, 7, 15, 8, 40, tzinfo=ET)
+    winter = datetime(2026, 12, 15, 8, 40, tzinfo=ET)
+    assert decide_slot(summer, "40 12 * * 1-5", False) == "pre-open"
+    assert decide_slot(summer, "40 13 * * 1-5", False) is None
+    assert decide_slot(winter, "40 13 * * 1-5", False) == "pre-open"
+    assert decide_slot(winter, "40 12 * * 1-5", False) is None
+    assert decide_slot(winter, "", False) == "manual"
+
+
+def test_workflow_crons_match_script():
+    import re
+    from pathlib import Path
+    yml = (Path(__file__).parent.parent / ".github/workflows/scan.yml").read_text()
+    assert set(re.findall(r'cron: "([^"]+)"', yml)) == set(SCHEDULES)
