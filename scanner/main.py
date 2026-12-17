@@ -1,7 +1,7 @@
 """Entry point: python -m scanner.main
 
 Env vars:
-  SLOT               pre-open | midday | pre-close: name the run directly (still skips market holidays)
+  SLOT               pre-open | midday | pre-close | auto: name the run directly (still skips market holidays)
   CRON               the cron line that started the run (GitHub sets it via github.event.schedule)
   FORCE=1            run now, ignoring the schedule and market-holiday checks
   GMAIL_ADDRESS, GMAIL_APP_PASSWORD   Gmail account to send from (an app password, not your login)
@@ -115,6 +115,8 @@ def main() -> int:
     now = datetime.now(ET)
     force = os.environ.get("FORCE") == "1"
     slot = os.environ.get("SLOT") or decide_slot(now, os.environ.get("CRON", ""), force)
+    if slot == "auto":  # name the run from New York time
+        slot = "pre-open" if now.hour < 10 else "midday" if now.hour < 14 else "pre-close"
     if slot is None:
         return 0
     if not force and not is_trading_day(now):
@@ -131,6 +133,11 @@ def main() -> int:
         (out / "report.html").write_text(body)
         (out / "golden_crosses.csv").write_bytes(csv_bytes)
         (out / "subject.txt").write_text(subject)
+        # Short version for an email body (top rows only); the full report goes along as an attachment.
+        _, short, _ = report.build(results, slot, now.strftime("%a %b %d, %Y %I:%M %p ET"), stats, warnings,
+                                   limit=int(os.environ.get("EMAIL_ROWS", 25)))
+        (out / "email.html").write_text(short.replace("</body>", '<p class="note">Full lists: open the attached '
+                                        'report.html or golden_crosses.csv.</p></body>'))
         log.info("dry run: wrote %s", out.resolve())
     else:
         send(subject, body, csv_bytes)

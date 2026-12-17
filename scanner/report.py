@@ -46,9 +46,9 @@ def _fmt_vol(v):
     return f"{v:.0f}"
 
 
-def _crossed_table(df: pd.DataFrame) -> str:
+def _crossed_table(df: pd.DataFrame, limit: int) -> str:
     rows = []
-    for _, r in df.head(config.MAX_ROWS).iterrows():
+    for _, r in df.head(limit).iterrows():
         tag = '<span class="tag today">today</span>' if r.days_since_cross == 0 else f"{int(r.days_since_cross)}d ago"
         rows.append(
             f"<tr><td>{_links(r.ticker)}</td><td>{html.escape(str(r.name_)[:40])}</td>"
@@ -61,9 +61,9 @@ def _crossed_table(df: pd.DataFrame) -> str:
             + "".join(rows) + "</table>")
 
 
-def _approach_table(df: pd.DataFrame) -> str:
+def _approach_table(df: pd.DataFrame, limit: int) -> str:
     rows = []
-    for _, r in df.head(config.MAX_ROWS).iterrows():
+    for _, r in df.head(limit).iterrows():
         est = r.est_days_to_cross
         if est <= 3:
             est_s = f'<span class="tag soon">~{max(est, 0.5):.0f}d</span>' if est >= 0.5 else '<span class="tag soon">&lt;1d</span>'
@@ -80,17 +80,18 @@ def _approach_table(df: pd.DataFrame) -> str:
             + "".join(rows) + "</table>")
 
 
-def _section(title: str, df: pd.DataFrame, kind: str, empty: str) -> str:
+def _section(title: str, df: pd.DataFrame, kind: str, empty: str, limit: int) -> str:
     out = f"<h3>{title} ({len(df)})</h3>"
     if df.empty:
         return out + f'<p class="note">{empty}</p>'
-    if len(df) > config.MAX_ROWS:
-        out += f'<p class="note">Showing the first {config.MAX_ROWS}; all {len(df)} are in the attached CSV.</p>'
-    return out + (_crossed_table(df) if kind == "crossed" else _approach_table(df))
+    if len(df) > limit:
+        out += f'<p class="note">Showing the top {limit}; all {len(df)} are in the attached files.</p>'
+    return out + (_crossed_table(df, limit) if kind == "crossed" else _approach_table(df, limit))
 
 
-def build(results: pd.DataFrame, slot: str, run_time: str, stats: dict, warnings: list[str]):
-    """Return (subject, html_body, csv_bytes)."""
+def build(results: pd.DataFrame, slot: str, run_time: str, stats: dict, warnings: list[str], limit: int | None = None):
+    """Return (subject, html_body, csv_bytes). limit = max rows per table (default config.MAX_ROWS)."""
+    limit = limit or config.MAX_ROWS
     crossed = results[results.status == "crossed"].sort_values(["days_since_cross", "avg_volume"], ascending=[True, False])
     approaching = results[results.status == "approaching"].sort_values("est_days_to_cross")
 
@@ -115,11 +116,11 @@ def build(results: pd.DataFrame, slot: str, run_time: str, stats: dict, warnings
         parts.append('<div class="warn">' + "<br>".join(html.escape(w) for w in warnings) + "</div>")
 
     parts.append("<h2>Indexes &amp; ETFs</h2>")
-    parts.append(_section("Recently crossed", idx_c, "crossed", "None of the tracked indexes crossed recently."))
-    parts.append(_section("Approaching a cross", idx_a, "approaching", "None of the tracked indexes are close to a cross."))
+    parts.append(_section("Recently crossed", idx_c, "crossed", "None of the tracked indexes crossed recently.", limit))
+    parts.append(_section("Approaching a cross", idx_a, "approaching", "None of the tracked indexes are close to a cross.", limit))
     parts.append("<h2>Stocks</h2>")
-    parts.append(_section("Approaching a cross", stk_a, "approaching", "No stocks are close to a cross."))
-    parts.append(_section("Recently crossed", stk_c, "crossed", "No stocks crossed recently."))
+    parts.append(_section("Approaching a cross", stk_a, "approaching", "No stocks are close to a cross.", limit))
+    parts.append(_section("Recently crossed", stk_c, "crossed", "No stocks crossed recently.", limit))
     parts.append('<p class="note">Est. cross is a straight-line projection of the recent gap trend, not a prediction. '
                  "Not investment advice.</p></body></html>")
 
