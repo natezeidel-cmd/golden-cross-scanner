@@ -1,6 +1,7 @@
 """Entry point: python -m scanner.main
 
 Env vars:
+  SLOT               pre-open | midday | pre-close: name the run directly (still skips market holidays)
   CRON               the cron line that started the run (GitHub sets it via github.event.schedule)
   FORCE=1            run now, ignoring the schedule and market-holiday checks
   GMAIL_ADDRESS, GMAIL_APP_PASSWORD   Gmail account to send from (an app password, not your login)
@@ -113,7 +114,7 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     now = datetime.now(ET)
     force = os.environ.get("FORCE") == "1"
-    slot = decide_slot(now, os.environ.get("CRON", ""), force)
+    slot = os.environ.get("SLOT") or decide_slot(now, os.environ.get("CRON", ""), force)
     if slot is None:
         return 0
     if not force and not is_trading_day(now):
@@ -129,6 +130,7 @@ def main() -> int:
         out.mkdir(exist_ok=True)
         (out / "report.html").write_text(body)
         (out / "golden_crosses.csv").write_bytes(csv_bytes)
+        (out / "subject.txt").write_text(subject)
         log.info("dry run: wrote %s", out.resolve())
     else:
         send(subject, body, csv_bytes)
