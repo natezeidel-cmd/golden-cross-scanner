@@ -89,6 +89,20 @@ def scan() -> tuple[pd.DataFrame, dict, list[str]]:
         res.update(ticker=t, name_=members[t]["name"], indexes=", ".join(members[t]["indexes"]), is_watchlist=watch)
         rows.append(res)
 
+    if rows:
+        # "Days ago" counts trading days up to the newest date in the scan, so a ticker whose
+        # feed lags a day can't call an old cross "today".
+        import numpy as np
+        ref = max(r["date"] for r in rows)
+        stale = sum(1 for r in rows if r["date"] < ref)
+        for r in rows:
+            if r["status"] == "crossed":
+                r["days_since_cross"] = int(np.busday_count(r["cross_date"], ref))
+                if r["days_since_cross"] > config.RECENT_DAYS:
+                    r["status"] = None
+        if stale > len(rows) * 0.2:
+            warnings.append(f"Yahoo's latest prices were a day or more behind for {stale:,} of {len(rows):,} tickers "
+                            f"(newest data: {ref}). Treat this run's results with caution.")
     if no_data > len(tickers) * 0.3:
         warnings.append(f"Yahoo returned no usable data for {no_data:,} of {len(tickers):,} tickers; results may be incomplete.")
     stats = {"scanned": len(tickers), "filtered": filtered, "no_data": no_data}
