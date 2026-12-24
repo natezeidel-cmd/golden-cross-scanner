@@ -2,7 +2,7 @@ name: Golden cross scan
 
 on:
   schedule:
-    # Times are UTC. Each slot has a summer (EDT) and winter (EST) line; the script
+    # Times are UTC. Each slot has a summer (EDT) and winter (EST) line;  the script
     # runs only the one that matches New York time. Keep in sync with scanner/main.py.
     - cron: "40 12 * * 1-5"  # 8:40 ET before the open (EDT)
     - cron: "40 13 * * 1-5"  # 8:40 ET before the open (EST)
