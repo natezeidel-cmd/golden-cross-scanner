@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Golden Cross Dashboard</title>
+<title>Nate's Golden Cross Dashboard</title>
 <style>
 :root{
   color-scheme:light;
-  --surface-0:#f6f7f9; --surface-1:#ffffff; --border:#e3e6ea; --grid:#eceef1;
+  --surface-0:#f3f5fb; --surface-1:#ffffff; --border:#e3e6ea; --grid:#eceef1;
   --text-primary:#191919; --text-secondary:#666666; --link:#1f6fd1;
   --series-price:#8a8f98; --series-1:#257de0; --series-2:#f47230;
   --good:#067647; --good-bg:#dcfae6; --warn:#93370d; --warn-bg:#fef0c7; --bad:#b42318; --bad-bg:#fee4e2;
   --accent-bg:#eef4fd;
+  --c1:#6366f1; --c2:#06b6d4; --c3:#f59e0b; --c4:#ec4899; --c5:#10b981; --c6:#8b5cf6;
+  --gold-a:#fde68a; --gold-b:#f59e0b;
+  --hero:linear-gradient(120deg,#0f172a 0%,#312e81 45%,#0e7490 100%);
 }
 @media (prefers-color-scheme:dark){
   :root{
     color-scheme:dark;
-    --surface-0:#111214; --surface-1:#191919; --border:#2c2e33; --grid:#25272b;
+    --surface-0:#0d1020; --surface-1:#191919; --border:#2c2e33; --grid:#25272b;
     --text-primary:#efefef; --text-secondary:#9c9c9c; --link:#6aa8f5;
     --series-price:#8b9099; --series-1:#338ced; --series-2:#e76624;
     --good:#4ade80; --good-bg:#12321f; --warn:#fbbf24; --warn-bg:#3a2a07; --bad:#f87171; --bad-bg:#3b1414;
@@ -27,24 +30,37 @@
 body{margin:0;font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--surface-0);color:var(--text-primary)}
 .viz-root{min-height:100vh;background:var(--surface-0)}
 a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
-header{padding:20px 24px 8px;max-width:1280px;margin:0 auto}
-h1{font-size:22px;margin:0 0 4px} .sub{color:var(--text-secondary);font-size:13px}
+header{padding:26px 24px 30px;max-width:1280px;margin:0 auto}
+.hero{background:var(--hero);color:#fff;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(49,46,129,.25)}
+.hero::after{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.35),transparent 65%);pointer-events:none}
+.hero .sub{color:rgba(255,255,255,.75)}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a5f3fc;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--gold-b);box-shadow:0 0 10px var(--gold-b)}
+.gold{background:linear-gradient(90deg,var(--gold-a),var(--gold-b));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-.01em} .sub{color:var(--text-secondary);font-size:13px}
 main{max-width:1280px;margin:0 auto;padding:0 24px 40px}
 .warn-box{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
-.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;border-top:4px solid var(--c1);box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.tiles .tile:nth-child(5n+2){border-top-color:var(--c2)} .tiles .tile:nth-child(5n+3){border-top-color:var(--c3)}
+.tiles .tile:nth-child(5n+4){border-top-color:var(--c4)} .tiles .tile:nth-child(5n+5){border-top-color:var(--c5)}
+.tiles .tile:nth-child(5n+1) .v{color:var(--c1)} .tiles .tile:nth-child(5n+2) .v{color:var(--c2)} .tiles .tile:nth-child(5n+3) .v{color:var(--c3)}
+.tiles .tile:nth-child(5n+4) .v{color:var(--c4)} .tiles .tile:nth-child(5n+5) .v{color:var(--c5)}
+.hr-grid .tile:nth-child(6n+2){border-top-color:var(--c2)} .hr-grid .tile:nth-child(6n+3){border-top-color:var(--c3)}
+.hr-grid .tile:nth-child(6n+4){border-top-color:var(--c4)} .hr-grid .tile:nth-child(6n+5){border-top-color:var(--c5)} .hr-grid .tile:nth-child(6n){border-top-color:var(--c6)}
 .tile .k{color:var(--text-secondary);font-size:12px} .tile .v{font-size:26px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
 .tile .n{color:var(--text-secondary);font-size:12px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:8px;overflow-x:auto} .tab{white-space:nowrap}
 .tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:inherit;color:var(--text-secondary);cursor:pointer}
-.tab[aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--series-1);font-weight:600}
+.tab:hover{color:var(--c1)}
+.tab[aria-selected=true]{color:var(--c1);border-image:linear-gradient(90deg,var(--c1),var(--c2)) 1;font-weight:650;background:linear-gradient(180deg,transparent 60%,var(--accent-bg))}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
 .filters input,.filters select{font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-primary)}
 .filters input[type=search]{min-width:200px} .filters label{color:var(--text-secondary);font-size:13px;display:flex;gap:6px;align-items:center}
 .count{color:var(--text-secondary);font-size:13px;margin-left:auto}
 .table-wrap{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th{position:sticky;top:0;background:var(--surface-1);text-align:left;font-weight:600;color:var(--text-secondary);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
+th{position:sticky;top:0;background:var(--accent-bg);text-align:left;font-weight:600;color:var(--text-secondary);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
 th.sorted{color:var(--text-primary)} th .arr{font-size:10px;margin-left:3px}
 td{padding:7px 10px;border-bottom:1px solid var(--grid);white-space:nowrap}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
@@ -56,7 +72,7 @@ tbody tr{cursor:pointer} tbody tr:hover{background:var(--accent-bg)} tbody tr.se
 .name{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .empty{padding:24px;text-align:center;color:var(--text-secondary)}
 #detail{margin-top:16px}
-.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px;border-top:4px solid transparent;border-image:none;box-shadow:0 2px 12px rgba(15,23,42,.05);background-image:linear-gradient(var(--surface-1),var(--surface-1)),linear-gradient(90deg,var(--c1),var(--c2),var(--c3));background-origin:border-box;background-clip:padding-box,border-box}
 .panel h2{margin:0;font-size:18px} .panel .meta{color:var(--text-secondary);font-size:13px;margin:2px 0 10px}
 .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:8px 0 12px}
 .fact .k{color:var(--text-secondary);font-size:12px} .fact .v{font-weight:600;font-variant-numeric:tabular-nums}
@@ -97,10 +113,11 @@ h3{font-size:14px;margin:0 0 6px}
 </head>
 <body>
 <div class="viz-root">
-<header>
-  <h1>Golden Cross Dashboard</h1>
+<div class="hero"><header>
+  <div class="kicker"><span class="dot"></span>Nate's market scanner</div>
+  <h1>Nate's <span class="gold">Golden Cross</span> Dashboard</h1>
   <div class="sub" id="updated">Loading…</div>
-</header>
+</header></div>
 <main>
   <div id="warnings"></div>
   <section class="tiles" id="tiles" aria-label="Summary"></section>
