@@ -4,6 +4,9 @@ Per flagged ticker: two years of price with the 50/200-day lines (for the before
 expected cross date, performance since the cross, recent news, next earnings date, sector.
 Also keeps data/history.json, a running log of every ticker the scanner has flagged, and
 computes how often an "approaching" signal turned into a cross over the past year.
+Fundamentals, analyst and insider activity come from Yahoo per flagged ticker; the backtest,
+paper portfolio and market breadth come from scanner/insights.py (docs/events.json holds the
+backtest events, loaded only when that tab is opened).
 """
 from __future__ import annotations
 
@@ -17,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config
+from . import config, insights
 
 log = logging.getLogger(__name__)
 
@@ -81,19 +84,86 @@ def _earnings(tk) -> str | None:
     return None
 
 
-def _sector(tk) -> str | None:
+def _info(tk) -> dict:
+    """Sector plus the fundamentals used by the dashboard's filters."""
     try:
-        info = tk.get_info()
-        return info.get("sector") or info.get("category") or (
-            "Index" if info.get("quoteType") == "INDEX" else None)
+        info = tk.get_info() or {}
     except Exception:  # noqa: BLE001
-        return None
+        return {}
+    price = info.get("currentPrice") or info.get("regularMarketPrice")
+    rate = info.get("dividendRate") or info.get("trailingAnnualDividendRate")
+    eps, margin = info.get("trailingEps"), info.get("profitMargins")
+    target = info.get("targetMeanPrice")
+    return {
+        "sector": info.get("sector") or info.get("category") or ("Index" if info.get("quoteType") == "INDEX" else None),
+        "market_cap": _num(info.get("marketCap"), 0),
+        "pe": _num(info.get("trailingPE"), 1),
+        "forward_pe": _num(info.get("forwardPE"), 1),
+        "div_yield": _num(rate / price * 100, 2) if rate and price else 0.0 if price else None,
+        "profitable": None if eps is None and margin is None else bool((eps or 0) > 0 or (margin or 0) > 0),
+        "analyst_rating": _str(info.get("recommendationKey")),
+        "target_upside_pct": _num((target / price - 1) * 100, 1) if target and price else None,
+    }
+
+
+def _analysts(tk) -> dict:
+    """Upgrades and downgrades in the last 30 days."""
+    try:
+        df = tk.upgrades_downgrades
+        if df is None or df.empty:
+            return {}
+        idx = pd.to_datetime(df.index)
+        if idx.tz is not None:
+            idx = idx.tz_localize(None)
+        recent = df[idx >= pd.Timestamp.now() - pd.Timedelta(days=30)]
+        act = recent.get("Action", pd.Series(dtype=str)).astype(str).str.lower()
+        latest = None
+        ups = recent[act == "up"]
+        if len(ups):
+            r = ups.iloc[0]
+            latest = {"firm": _str(r.get("Firm")), "to": _str(r.get("ToGrade")), "from": _str(r.get("FromGrade")),
+                      "date": pd.Timestamp(ups.index[0]).date().isoformat()}
+        return {"upgrades_30d": int((act == "up").sum()), "downgrades_30d": int((act == "down").sum()),
+                "latest_upgrade": latest}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _insiders(tk) -> dict:
+    """Open-market insider purchases in the last 90 days."""
+    try:
+        df = tk.insider_transactions
+        if df is None or df.empty:
+            return {}
+        when = pd.to_datetime(df.get("Start Date"), errors="coerce")
+        text = (df.get("Text", pd.Series("", index=df.index)).astype(str) + " " +
+                df.get("Transaction", pd.Series("", index=df.index)).astype(str)).str.lower()
+        buys = df[(when >= pd.Timestamp.now() - pd.Timedelta(days=90)) & text.str.contains("purchase|buy", regex=True)]
+        value = pd.to_numeric(buys.get("Value"), errors="coerce").sum() if len(buys) else 0
+        return {"insider_buys_90d": int(len(buys)), "insider_buy_value": _num(value, 0)}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _past_earnings(tk) -> list[str]:
+    try:
+        df = tk.get_earnings_dates(limit=12)
+        if df is None or df.empty:
+            return []
+        today = pd.Timestamp.now().normalize()
+        return sorted({pd.Timestamp(d).tz_localize(None).date().isoformat() if pd.Timestamp(d).tzinfo else
+                       pd.Timestamp(d).date().isoformat() for d in df.index if pd.Timestamp(d).tz_localize(None) <= today})
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def _extras(ticker: str) -> dict:
     import yfinance as yf
     tk = yf.Ticker(ticker)
-    return {"news": _news(tk), "earnings": _earnings(tk), "sector": _sector(tk)}
+    out = {"news": _news(tk), "earnings": _earnings(tk), **_info(tk)}
+    if not ticker.startswith("^"):
+        out.update(_analysts(tk), _insiders(tk), past_earnings=_past_earnings(tk))
+    return out
 
 
 # ---------- hit rate: how often "approaching" became a cross over the past year ----------
@@ -230,7 +300,7 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
     for _, r in flagged.iterrows():
         df = prices.get(r.ticker)
         series = None
-        perf = None
+        perf = from_high = None
         if df is not None:
             close = df["Close"].dropna()
             f = close.rolling(config.FAST_MA).mean()
@@ -242,6 +312,8 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
                 "f": [_num(v) for v in f.loc[tail]],
                 "s": [_num(v) for v in s.loc[tail]],
             }
+            hi52 = (df["High"] if "High" in df else close).dropna().iloc[-252:].max()
+            from_high = _num((close.iloc[-1] / hi52 - 1) * 100, 1) if hi52 else None
             if r.status == "crossed" and _str(r.cross_date):
                 at = close.loc[close.index >= pd.Timestamp(r.cross_date)]
                 if len(at):
@@ -261,22 +333,39 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
             "sector": ex.get("sector"), "earnings": earn,
             "earnings_soon": bool(earn and earn <= (date.today() + timedelta(days=14)).isoformat()),
             "news": ex.get("news", []),
+            "from_high_pct": from_high,
+            "market_cap": ex.get("market_cap"), "pe": ex.get("pe"), "forward_pe": ex.get("forward_pe"),
+            "div_yield": ex.get("div_yield"), "profitable": ex.get("profitable"),
+            "analyst_rating": ex.get("analyst_rating"), "target_upside_pct": ex.get("target_upside_pct"),
+            "upgrades_30d": ex.get("upgrades_30d"), "downgrades_30d": ex.get("downgrades_30d"),
+            "latest_upgrade": ex.get("latest_upgrade"),
+            "insider_buys_90d": ex.get("insider_buys_90d"), "insider_buy_value": ex.get("insider_buy_value"),
+            "past_earnings": ex.get("past_earnings", []),
             "series": series,
         })
 
     hist = update_history(results, prices, run_date)
     universe = [t for t in results.ticker]
     hr = hit_rate(prices, universe)
+    try:
+        extra, events = insights.build(prices, universe)
+    except Exception:  # noqa: BLE001 - the rest of the dashboard still works without these
+        log.exception("dashboard: backtest/portfolio/breadth failed")
+        extra, events = {}, {}
 
     payload = {
         "generated": run_time, "slot": slot, "data_date": run_date, "stats": stats, "warnings": warnings,
         "settings": {"fast": config.FAST_MA, "slow": config.SLOW_MA, "approach_pct": config.APPROACH_PCT,
                      "recent_days": config.RECENT_DAYS, "trend_days": config.TREND_DAYS},
-        "hit_rate": hr, "rows": rows,
+        "hit_rate": hr, "rows": rows, **extra,
         "tracker": sorted(hist.values(), key=lambda h: h.get("last_seen", ""), reverse=True),
     }
     DOCS.mkdir(exist_ok=True)
     out = DOCS / "data.json"
     out.write_text(json.dumps(payload, separators=(",", ":"), allow_nan=False, default=str))
+    if events:
+        ev = DOCS / "events.json"
+        ev.write_text(json.dumps(events, separators=(",", ":"), allow_nan=False))
+        log.info("dashboard: wrote %s (%d KB, %d events)", ev, ev.stat().st_size // 1024, len(events["events"]))
     log.info("dashboard: wrote %s (%d KB)", out, out.stat().st_size // 1024)
     return out

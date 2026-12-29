@@ -75,4 +75,16 @@ cross, the expected cross date, performance since the cross, recent news and the
 (flagged when within two weeks); a tracker of every stock ever flagged (`data/history.json`); and how often
 "approaching" turned into a cross over the past year.
 
+It also has:
+- **Fundamentals and signals** per stock: market cap, P/E, dividend yield, profitability, analyst upgrades
+  (30 days), insider buying (90 days) and distance from the 52-week high, with matching filters.
+- **Chart extras**: a 2-year range, past earnings (E) and news markers, and an S&P 500 comparison line.
+- **Paper portfolio**: $10,000 that buys every golden cross over the past ~2 years and sells after 60
+  trading days or when the 50-day falls back below the 200-day, compared with SPY.
+- **Backtest**: every cross and "approaching" signal of the past ~2 years (`docs/events.json`) with
+  adjustable entry, hold period and filters.
+- **Market**: breadth (share of stocks above their 200-day) and a calendar of golden crosses per day.
+
+The backtest and portfolio use today's index members, so they carry survivorship bias.
+
 One-time setup: repo **Settings > Pages > Build and deployment > Source: GitHub Actions**.

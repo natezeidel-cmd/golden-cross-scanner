@@ -77,6 +77,20 @@ h3{font-size:14px;margin:0 0 6px}
 .note{color:var(--text-secondary);font-size:12px;margin-top:10px}
 .data-table{max-height:240px;overflow:auto;margin-top:8px;border:1px solid var(--border);border-radius:6px}
 .hr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 5px;border-radius:4px;margin-right:3px;background:var(--accent-bg);color:var(--series-1)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:10px 0 4px}
+.controls label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--text-secondary)}
+.controls label.inline{flex-direction:row;align-items:center;gap:6px}
+.controls select,.controls input[type=number]{font:inherit;padding:5px 7px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-primary)}
+.controls input[type=range]{width:160px}
+.controls output{font-weight:600;color:var(--text-primary)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px} @media (max-width:860px){.two{grid-template-columns:1fr}}
+.mini td,.mini th{padding:5px 8px;cursor:default} .mini tbody tr{cursor:default}
+.heat{display:block;width:100%;height:auto;margin-top:6px}
+.more{color:var(--link);background:none;border:0;font:inherit;font-size:13px;cursor:pointer;padding:0}
+.toggle{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-secondary);cursor:pointer}
+.toggle[aria-pressed=true]{color:var(--text-primary);border-color:var(--series-3)}
+:root{--series-3:#7c4dce} @media (prefers-color-scheme:dark){:root{--series-3:#a47ef0}}
 </style>
 </head>
 <body>
@@ -94,6 +108,9 @@ h3{font-size:14px;margin:0 0 6px}
     <button class="tab" role="tab" data-tab="crossed" aria-selected="false">Recently crossed</button>
     <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Tracker</button>
     <button class="tab" role="tab" data-tab="stats" aria-selected="false">Hit rate</button>
+    <button class="tab" role="tab" data-tab="portfolio" aria-selected="false">Paper portfolio</button>
+    <button class="tab" role="tab" data-tab="backtest" aria-selected="false">Backtest</button>
+    <button class="tab" role="tab" data-tab="market" aria-selected="false">Market</button>
   </div>
 
   <div class="filters" id="filters">
@@ -102,7 +119,14 @@ h3{font-size:14px;margin:0 0 6px}
     <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
     <label>Min price <input type="number" id="minp" min="0" step="1" style="width:80px"></label>
     <label>Min avg volume <select id="minv"><option value="0">Any</option><option value="250000">250K</option><option value="1000000">1M</option><option value="5000000">5M</option></select></label>
+    <label>Market cap <select id="mcap"><option value="">Any</option><option value="large">Large (over $10B)</option><option value="mid">Mid ($2B–10B)</option><option value="small">Small (under $2B)</option></select></label>
+    <label>Max P/E <input type="number" id="maxpe" min="0" step="5" style="width:70px"></label>
     <label><input type="checkbox" id="earn"> Earnings within 2 weeks</label>
+    <label><input type="checkbox" id="prof"> Profitable</label>
+    <label><input type="checkbox" id="div"> Pays a dividend</label>
+    <label><input type="checkbox" id="upg"> Analyst upgrade (30d)</label>
+    <label><input type="checkbox" id="ins"> Insider buying (90d)</label>
+    <label><input type="checkbox" id="nearhi"> Within 5% of 52-week high</label>
     <span class="count" id="count"></span>
   </div>
 
@@ -124,7 +148,7 @@ const isUS = t => !t.startsWith("^") && !t.includes(".");
 const links = t => `<a href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}" target="_blank" rel="noopener">Yahoo</a>` +
   (isUS(t) ? ` · <a href="https://finviz.com/quote.ashx?t=${encodeURIComponent(t)}" target="_blank" rel="noopener">FinViz</a>` : "");
 
-let D, tab = "approaching", sort = {}, selected = null, range = 130;
+let D, tab = "approaching", sort = {}, selected = null, range = 130, showSpy = false, showMarks = true;
 
 const COLS = {
   approaching: [
@@ -133,6 +157,8 @@ const COLS = {
     ["gap_change_pct", "Closed in 5d", "num", r => fmtPct(r.gap_change_pct)],
     ["est_days_to_cross", "Expected cross", "", r => r.expected_cross_date ? `${fmtDate(r.expected_cross_date)} <span class="tag ${r.est_days_to_cross <= 3 ? "t-warn" : "t-muted"}">~${Math.max(1, Math.ceil(r.est_days_to_cross))}d</span>` : "–"],
     ["earnings", "Earnings", "", earnCell], ["price", "Price", "num", r => fmtNum(r.price)],
+    ["market_cap", "Mkt cap", "num", r => fmtCap(r.market_cap)], ["pe", "P/E", "num", r => r.pe == null ? "–" : r.pe.toFixed(1)],
+    ["from_high_pct", "From 52w high", "num", r => fmtPct(r.from_high_pct, 1)], ["signals", "Signals", "", sigCell],
     ["avg_volume", "Avg vol", "num", r => fmtVol(r.avg_volume)],
   ],
   crossed: [
@@ -142,6 +168,8 @@ const COLS = {
     ["perf_since_cross_pct", "Since cross", "num", r => `<span class="${r.perf_since_cross_pct > 0 ? "pos" : r.perf_since_cross_pct < 0 ? "neg" : ""}">${fmtPct(r.perf_since_cross_pct)}</span>`],
     ["gap_pct", "50 vs 200", "num", r => fmtPct(r.gap_pct)],
     ["earnings", "Earnings", "", earnCell], ["price", "Price", "num", r => fmtNum(r.price)],
+    ["market_cap", "Mkt cap", "num", r => fmtCap(r.market_cap)], ["pe", "P/E", "num", r => r.pe == null ? "–" : r.pe.toFixed(1)],
+    ["from_high_pct", "From 52w high", "num", r => fmtPct(r.from_high_pct, 1)], ["signals", "Signals", "", sigCell],
     ["avg_volume", "Avg vol", "num", r => fmtVol(r.avg_volume)],
   ],
   tracker: [
@@ -154,6 +182,17 @@ const COLS = {
     ["price", "Price", "num", r => fmtNum(r.price)], ["last_seen", "Last on list", "", r => fmtDate(r.last_seen)],
   ],
 };
+const fmtCap = v => v == null ? "–" : v >= 1e12 ? "$" + (v/1e12).toFixed(1) + "T" : v >= 1e9 ? "$" + (v/1e9).toFixed(1) + "B" : "$" + (v/1e6).toFixed(0) + "M";
+const fmtMoney = v => v == null ? "–" : (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString(undefined, {maximumFractionDigits: 0});
+const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+const sigScore = r => (r.upgrades_30d > 0) + (r.insider_buys_90d > 0) + (r.from_high_pct != null && r.from_high_pct >= -5);
+function sigCell(r) {
+  const b = [];
+  if (r.upgrades_30d > 0) b.push(`<span class="badge" title="${r.upgrades_30d} analyst upgrade(s) in the last 30 days${r.latest_upgrade ? ": " + esc(r.latest_upgrade.firm) + " to " + esc(r.latest_upgrade.to) : ""}">▲ Upgrade</span>`);
+  if (r.insider_buys_90d > 0) b.push(`<span class="badge" title="${r.insider_buys_90d} insider purchase(s) in the last 90 days${r.insider_buy_value ? ", " + fmtMoney(r.insider_buy_value) : ""}">Insider buy</span>`);
+  if (r.from_high_pct != null && r.from_high_pct >= -5) b.push(`<span class="badge" title="Within 5% of its 52-week high">Near high</span>`);
+  return b.join("") || "–";
+}
 function earnCell(r) {
   if (!r.earnings) return "–";
   return r.earnings_soon ? `<span class="tag t-warn" title="Earnings within 2 weeks">⚠ ${fmtDate(r.earnings)}</span>` : fmtDate(r.earnings);
@@ -166,14 +205,20 @@ function stateTag(s) {
 function rowsFor(t) {
   if (t === "tracker") {
     const byT = Object.fromEntries(D.rows.map(r => [r.ticker, r]));
-    return D.tracker.map(h => ({...h, sector: byT[h.ticker]?.sector, earnings: byT[h.ticker]?.earnings, earnings_soon: byT[h.ticker]?.earnings_soon}));
+    const keep = ["sector", "earnings", "earnings_soon", "market_cap", "pe", "div_yield", "profitable", "upgrades_30d", "insider_buys_90d", "from_high_pct"];
+    return D.tracker.map(h => ({...h, ...Object.fromEntries(keep.map(k => [k, byT[h.ticker]?.[k]]))}));
   }
   return D.rows.filter(r => r.status === t);
 }
 function filtered() {
   const q = $("#q").value.trim().toLowerCase(), idx = $("#idx").value, sec = $("#sector").value;
   const minp = parseFloat($("#minp").value) || 0, minv = +$("#minv").value, earn = $("#earn").checked;
-  return rowsFor(tab).filter(r =>
+  const mcap = $("#mcap").value, maxpe = parseFloat($("#maxpe").value);
+  const capOk = r => !mcap || (r.market_cap != null && (mcap === "large" ? r.market_cap >= 1e10 : mcap === "mid" ? r.market_cap >= 2e9 && r.market_cap < 1e10 : r.market_cap < 2e9));
+  return rowsFor(tab).filter(r => capOk(r) && (isNaN(maxpe) || (r.pe != null && r.pe > 0 && r.pe <= maxpe)) &&
+    (!$("#prof").checked || r.profitable) && (!$("#div").checked || r.div_yield > 0) &&
+    (!$("#upg").checked || r.upgrades_30d > 0) && (!$("#ins").checked || r.insider_buys_90d > 0) &&
+    (!$("#nearhi").checked || (r.from_high_pct != null && r.from_high_pct >= -5)) &&
     (!q || r.ticker.toLowerCase().includes(q) || (r.name || "").toLowerCase().includes(q)) &&
     (!idx || (r.indexes || "").split(", ").includes(idx)) &&
     (!sec || r.sector === sec) && (r.price ?? 0) >= minp &&
@@ -182,16 +227,16 @@ function filtered() {
 function sorted(rows) {
   const s = sort[tab] || {approaching: {k: "est_days_to_cross", dir: 1}, crossed: {k: "days_since_cross", dir: 1}, tracker: {k: "last_seen", dir: -1}}[tab];
   return rows.slice().sort((a, b) => {
-    let x = a[s.k], y = b[s.k];
+    let x = s.k === "signals" ? sigScore(a) : a[s.k], y = s.k === "signals" ? sigScore(b) : b[s.k];
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
     return (typeof x === "string" ? x.localeCompare(y) : x - y) * s.dir;
   });
 }
 
 function renderTable() {
-  const isStats = tab === "stats";
-  $(".table-wrap").hidden = isStats; $("#filters").hidden = isStats; $("#stats").hidden = !isStats;
-  if (isStats) { renderStats(); return; }
+  const page = {stats: renderStats, portfolio: renderPortfolio, backtest: renderBacktest, market: renderMarket}[tab];
+  $(".table-wrap").hidden = !!page; $("#filters").hidden = !!page; $("#stats").hidden = !page; $("#detail").hidden = !!page;
+  if (page) { page(); return; }
   const cols = COLS[tab], s = sort[tab];
   $("#tbl thead").innerHTML = "<tr>" + cols.map(([k, label, cls]) =>
     `<th class="${cls || ""} ${s && s.k === k ? "sorted" : ""}" data-k="${k}" scope="col">${label}${s && s.k === k ? `<span class="arr">${s.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>`).join("") + "</tr>";
@@ -221,6 +266,181 @@ function renderStats() {
     <p class="sub">${judged.length ? `${crossedFromApproach.length} of ${judged.length} stocks flagged as approaching have crossed so far.` : "The tracker started recently; this fills in over the coming weeks."}</p>
     <p class="note">Past behaviour of a moving-average signal says nothing certain about future prices. Not investment advice.</p>
   </div>`;
+}
+
+// ---------- shared line chart (portfolio, breadth) ----------
+function lineChart(el, dates, series, {fmt = v => v.toFixed(0), H = 260, zero = null} = {}) {
+  const n = dates.length; if (!n) { el.innerHTML = '<p class="sub">No data yet.</p>'; return; }
+  const W = 760, m = {l: 8, r: 64, t: 12, b: 26}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const vals = series.flatMap(s => s.v).filter(v => v != null); if (zero != null) vals.push(zero);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const x = i => m.l + (n === 1 ? 0 : i / (n - 1) * iw), y = v => m.t + (hi - v) / (hi - lo) * ih;
+  const path = arr => { let s = "", pen = false; arr.forEach((v, i) => { if (v == null) { pen = false; return; } s += (pen ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); pen = true; }); return s; };
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${m.l + iw + 6}" y="${y(v) + 4}" font-size="11" fill="var(--text-secondary)">${fmt(v)}</text>`; }
+  if (zero != null) g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${y(zero)}" y2="${y(zero)}" stroke="var(--text-secondary)" stroke-dasharray="3 3"/>`;
+  const step = Math.max(1, Math.floor(n / 5));
+  for (let i = 0; i < n; i += step) g += `<text x="${x(i)}" y="${H - 8}" font-size="11" fill="var(--text-secondary)" text-anchor="${i === 0 ? "start" : "middle"}">${new Date(dates[i] + "T12:00:00").toLocaleDateString(undefined, {month: "short", year: "2-digit"})}</text>`;
+  el.innerHTML = `<div class="legend" style="margin-bottom:4px">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)}</span>`).join("")}</div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.label).join(", "))} over time" style="display:block;width:100%;height:auto">${g}
+    ${series.map(s => `<path d="${path(s.v)}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`).join("")}
+    <line class="xh" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" visibility="hidden"/>
+    <rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+  const svg = el.querySelector("svg"), tip = $("#tip"), xh = svg.querySelector(".xh"), hit = svg.querySelector(".hit");
+  hit.addEventListener("mousemove", e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.max(0, Math.min(n - 1, Math.round((p.x - m.l) / iw * (n - 1))));
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${fmtDate(dates[i])} ${dates[i].slice(0, 4)}</b>` + series.map(s => `<br><span style="color:${s.color}">■</span> ${esc(s.label)} ${s.v[i] == null ? "–" : fmt(s.v[i])}`).join("");
+    tip.style.display = "block"; tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 10, e.pageX + 14) + "px"; tip.style.top = (e.pageY - 10) + "px";
+  });
+  hit.addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+}
+const tile = (k, v, n = "") => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+const miniTable = (head, rows, empty) => `<div class="table-wrap data-table" style="max-height:340px"><table class="mini"><thead><tr>${head.map(([h, c]) => `<th class="${c || ""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.join("") : `<tr><td class="empty" colspan="${head.length}">${empty}</td></tr>`}</tbody></table></div>`;
+
+// ---------- paper portfolio ----------
+function renderPortfolio() {
+  const P = D.portfolio;
+  if (!P || !P.d) { $("#stats").innerHTML = '<div class="panel"><p class="empty">The paper portfolio appears after the next scan.</p></div>'; return; }
+  const R = P.rules, beat = P.return_pct - P.bench_return_pct;
+  const tr = t => `<tr><td><b>${esc(t.ticker)}</b></td><td>${fmtDate(t.buy_date)} ${t.buy_date.slice(2, 4)}</td><td class="num">${fmtNum(t.buy)}</td><td>${t.sell_date ? fmtDate(t.sell_date) + " " + t.sell_date.slice(2, 4) : "–"}</td><td class="num">${fmtNum(t.sell)}</td><td class="num ${cls(t.ret_pct)}">${fmtPct(t.ret_pct, 1)}</td><td class="num ${cls(t.pnl)}">${fmtMoney(t.pnl)}</td><td class="sub">${esc(t.reason)}</td></tr>`;
+  const head = [["Ticker"], ["Bought"], ["Buy", "num"], ["Sold"], [P.open ? "Sell / now" : "Sell", "num"], ["Return", "num"], ["Profit", "num"], ["Why sold"]];
+  $("#stats").innerHTML = `<div class="panel">
+    <h2>Paper portfolio: $${R.start_cash.toLocaleString()} following every golden cross</h2>
+    <div class="meta">A simulation on real prices since ${fmtDate(P.start)} ${P.start.slice(0, 4)}. Each golden cross (stocks over $${R.min_price}, average volume over ${fmtVol(R.min_avg_volume)}) is bought at that day's close with ${R.position_pct}% of the portfolio, if there's cash. It's sold after ${R.max_hold_days} trading days, or sooner if the ${D.settings.fast}-day falls back below the ${D.settings.slow}-day. When several cross on the same day, the most heavily traded go first.</div>
+    <div class="hr-grid">
+      ${tile("Portfolio value", fmtMoney(P.final), `started at ${fmtMoney(R.start_cash)}`)}
+      ${tile("Return", `<span class="${cls(P.return_pct)}">${fmtPct(P.return_pct, 1)}</span>`)}
+      ${tile("S&P 500 (SPY) same period", fmtPct(P.bench_return_pct, 1), `${beat >= 0 ? "beat by" : "behind by"} ${Math.abs(beat).toFixed(1)} points`)}
+      ${tile("Win rate", P.win_rate_pct == null ? "–" : P.win_rate_pct + "%", `of ${P.closed.length} closed trades`)}
+      ${tile("Average trade", fmtPct(P.avg_trade_pct, 1))}
+      ${tile("Worst drop from a peak", fmtPct(P.max_drawdown_pct, 1), "max drawdown")}
+      ${tile("Holding now", P.open.length, `${fmtMoney(P.cash)} in cash`)}
+    </div>
+    <div id="pfchart"></div>
+    <div class="two"><div><h3>Holding now (${P.open.length})</h3>${miniTable(head, P.open.map(tr), "Nothing held right now.")}</div>
+    <div><h3>Closed trades (${P.closed.length}, newest first)</h3>${miniTable(head, P.closed.map(tr), "No closed trades yet.")}</div></div>
+    <p class="note">Simulated, not real money. It uses today's index members, so stocks that were dropped or delisted over the period are missing, which flatters results. No trading costs or taxes. Not investment advice.</p>
+  </div>`;
+  lineChart($("#pfchart"), P.d, [{v: P.value, color: "var(--series-1)", label: "Paper portfolio"}, {v: P.bench, color: "var(--series-price)", label: "S&P 500 (SPY)", dash: "4 3"}], {fmt: v => "$" + (v / 1000).toFixed(1) + "k"});
+}
+
+// ---------- backtest ----------
+let EV = null, evLoading = false;
+const BT = {kind: 0, hold: "60", minp: 5, minv: 500000, hi: 100, up: false};
+function renderBacktest() {
+  if (!EV) {
+    $("#stats").innerHTML = '<div class="panel"><p class="empty">Loading two years of signals…</p></div>';
+    if (!evLoading) { evLoading = true; fetch("events.json?" + Date.now()).then(r => r.json()).then(j => { EV = j; if (tab === "backtest") renderBacktest(); })
+      .catch(() => { $("#stats").innerHTML = '<div class="panel"><p class="empty">The backtest appears after the next scan.</p></div>'; }); }
+    return;
+  }
+  const levels = EV.approach_levels, horizons = EV.horizons;
+  const holdLbl = {10: "2 weeks", 20: "1 month", 60: "3 months", 120: "6 months", 250: "1 year", exit: `until the ${D.settings.fast}-day falls back below`};
+  if (BT.kind !== 0 && BT.hold === "exit") BT.hold = "60";
+  $("#stats").innerHTML = `<div class="panel">
+    <h2>Backtest: what if you'd bought every signal?</h2>
+    <div class="meta">Every signal from the past ~2 years across today's scanned stocks (${EV.events.length.toLocaleString()} in all). Change the rules and the results update.</div>
+    <div class="controls">
+      <label>Buy when <select id="bt-kind"><option value="0">the golden cross happens</option>${levels.map((l, i) => `<option value="${i + 1}">it starts approaching (within ${l}%)</option>`).join("")}</select></label>
+      <label>Hold for <select id="bt-hold">${horizons.map(h => `<option value="${h}">${holdLbl[h]}</option>`).join("")}${BT.kind === 0 ? `<option value="exit">${holdLbl.exit}</option>` : ""}</select></label>
+      <label>Min price <span><input type="range" id="bt-minp" min="1" max="100" step="1" value="${BT.minp}"> <output>$${BT.minp}</output></span></label>
+      <label>Min avg volume <select id="bt-minv">${[[100000, "100K"], [250000, "250K"], [500000, "500K"], [1000000, "1M"], [5000000, "5M"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
+      <label>Max distance below 52-week high <span><input type="range" id="bt-hi" min="2" max="100" step="1" value="${BT.hi}"> <output>${BT.hi >= 100 ? "any" : BT.hi + "%"}</output></span></label>
+      <label class="inline"><input type="checkbox" id="bt-up" ${BT.up ? "checked" : ""}> Only when the S&amp;P 500 is above its 200-day</label>
+    </div>
+    <div id="bt-out"></div>
+    <p class="note">Bought at the signal day's close. "Beat the S&amp;P" compares each trade with SPY over the same days. Uses today's index members (survivorship bias flatters results), no costs or taxes. Past results don't predict future ones. Not investment advice.</p>
+  </div>`;
+  $("#bt-kind").value = BT.kind; $("#bt-hold").value = BT.hold; $("#bt-minv").value = BT.minv;
+  const upd = () => {
+    BT.kind = +$("#bt-kind").value; BT.hold = $("#bt-hold").value; BT.minp = +$("#bt-minp").value; BT.minv = +$("#bt-minv").value; BT.hi = +$("#bt-hi").value; BT.up = $("#bt-up").checked;
+    $("#bt-minp").nextElementSibling.textContent = "$" + BT.minp; $("#bt-hi").nextElementSibling.textContent = BT.hi >= 100 ? "any" : BT.hi + "%";
+    btResults();
+  };
+  $("#bt-kind").onchange = () => { BT.kind = +$("#bt-kind").value; renderBacktest(); };
+  ["#bt-hold", "#bt-minp", "#bt-minv", "#bt-hi", "#bt-up"].forEach(s => $(s).addEventListener("input", upd));
+  btResults();
+}
+function btResults() {
+  const F = Object.fromEntries(EV.fields.map((f, i) => [f, i])), spy = EV.spy;
+  const exit = BT.hold === "exit", h = exit ? null : +BT.hold, rk = exit ? F.r_exit : F["r" + h];
+  const rows = [];
+  for (const e of EV.events) {
+    if (e[F.kind] !== BT.kind || e[F.price] < BT.minp || e[F.avg_vol] < BT.minv) continue;
+    if (BT.up && !e[F.spy_up]) continue;
+    if (BT.hi < 100 && (e[F.from_high_pct] == null || e[F.from_high_pct] < -BT.hi)) continue;
+    const r = e[rk]; if (r == null) continue;
+    const days = exit ? e[F.exit_days] : h, di = e[F.di], s0 = spy[di], s1 = spy[Math.min(spy.length - 1, di + days)];
+    rows.push({t: EV.tickers[e[F.t]], date: EV.dates[di], r, spy: s0 && s1 ? (s1 / s0 - 1) * 100 : null, open: exit && e[F.open]});
+  }
+  const out = $("#bt-out");
+  if (!rows.length) { out.innerHTML = '<p class="empty">No signals match these rules.</p>'; return; }
+  const rs = rows.map(x => x.r).sort((a, b) => a - b), n = rs.length;
+  const avg = rs.reduce((a, b) => a + b, 0) / n, med = n % 2 ? rs[(n - 1) / 2] : (rs[n / 2 - 1] + rs[n / 2]) / 2;
+  const withSpy = rows.filter(x => x.spy != null), spyAvg = withSpy.reduce((a, x) => a + x.spy, 0) / (withSpy.length || 1);
+  const beat = withSpy.filter(x => x.r > x.spy).length / (withSpy.length || 1) * 100;
+  // histogram
+  const lo = Math.max(-60, Math.floor(rs[Math.floor(n * 0.02)] / 5) * 5), hi = Math.min(150, Math.ceil(rs[Math.floor(n * 0.98)] / 5) * 5 || 5);
+  const bw = Math.max(1, (hi - lo) / 24), bins = [];
+  for (let b = lo; b < hi; b += bw) bins.push({a: b, b: b + bw, c: 0});
+  rs.forEach(v => { const i = Math.max(0, Math.min(bins.length - 1, Math.floor((v - lo) / bw))); bins[i].c++; });
+  const W = 760, H = 200, m = {l: 8, r: 8, t: 10, b: 26}, iw = W - m.l - m.r, ih = H - m.t - m.b, mx = Math.max(...bins.map(b => b.c));
+  const bx = i => m.l + i * iw / bins.length, bwpx = iw / bins.length - 2;
+  const bars = bins.map((b, i) => { const hh = b.c / mx * ih; return `<rect x="${bx(i) + 1}" y="${m.t + ih - hh}" width="${bwpx}" height="${hh}" rx="2" fill="${b.b <= 0 ? "var(--bad)" : b.a >= 0 ? "var(--good)" : "var(--series-price)"}" opacity=".75"><title>${b.a.toFixed(0)}% to ${b.b.toFixed(0)}%: ${b.c} trades</title></rect>`; }).join("");
+  const labels = bins.map((b, i) => i % 4 === 0 ? `<text x="${bx(i)}" y="${H - 8}" font-size="11" fill="var(--text-secondary)">${b.a.toFixed(0)}%</text>` : "").join("");
+  const byR = rows.slice().sort((a, b) => b.r - a.r);
+  const tr = x => `<tr><td><b>${esc(x.t)}</b></td><td>${fmtDate(x.date)} ${x.date.slice(2, 4)}</td><td class="num ${cls(x.r)}">${fmtPct(x.r, 1)}${x.open ? ' <span class="tag t-muted">open</span>' : ""}</td><td class="num">${fmtPct(x.spy, 1)}</td></tr>`;
+  const head = [["Ticker"], ["Signal"], ["Return", "num"], ["S&P same days", "num"]];
+  out.innerHTML = `<div class="hr-grid">
+      ${tile("Trades", n.toLocaleString())}
+      ${tile("Win rate", (rs.filter(v => v > 0).length / n * 100).toFixed(1) + "%", "ended higher than bought")}
+      ${tile("Average return", `<span class="${cls(avg)}">${fmtPct(avg, 1)}</span>`, `median ${fmtPct(med, 1)}`)}
+      ${tile("S&P 500 same days", fmtPct(spyAvg, 1), "average")}
+      ${tile("Beat the S&P", beat.toFixed(1) + "%", "of trades")}
+    </div>
+    <h3>Spread of returns</h3>
+    <svg class="heat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of trade returns">${bars}${labels}</svg>
+    <div class="two"><div><h3>Best trades</h3>${miniTable(head, byR.slice(0, 10).map(tr), "")}</div><div><h3>Worst trades</h3>${miniTable(head, byR.slice(-10).reverse().map(tr), "")}</div></div>`;
+}
+
+// ---------- market ----------
+function renderMarket() {
+  const B = D.breadth;
+  if (!B) { $("#stats").innerHTML = '<div class="panel"><p class="empty">Market data appears after the next scan.</p></div>'; return; }
+  const last = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
+  const ago = (a, k) => a[Math.max(0, a.length - 1 - k)];
+  const a200 = last(B.above200), gold = last(B.golden);
+  $("#stats").innerHTML = `<div class="panel">
+    <h2>Market backdrop</h2>
+    <div class="meta">Across every stock the scanner checks. Golden crosses tend to work better when most of the market is in an uptrend.</div>
+    <div class="hr-grid">
+      ${tile("Stocks above their 200-day", a200 == null ? "–" : a200 + "%", ago(B.above200, 21) != null ? `${(a200 - ago(B.above200, 21) >= 0 ? "+" : "") + (a200 - ago(B.above200, 21)).toFixed(1)} points vs a month ago` : "")}
+      ${tile(`${D.settings.fast}-day above ${D.settings.slow}-day`, gold == null ? "–" : gold + "%", "of stocks")}
+      ${tile("S&P 500 trend", D.spy_above200 ? '<span class="pos">Uptrend</span>' : '<span class="neg">Downtrend</span>', "SPY vs its 200-day")}
+      ${tile("Golden crosses, last 20 days", B.crosses.slice(-20).reduce((a, b) => a + b, 0).toLocaleString(), `${B.crosses.slice(-260).reduce((a, b) => a + b, 0).toLocaleString()} in the past year`)}
+    </div>
+    <h3>Market breadth</h3><div id="breadth"></div>
+    <h3 style="margin-top:16px">Golden crosses per day, past year</h3>
+    <div id="heat"></div>
+    <p class="note">Each square is one trading day; darker means more stocks had a golden cross that day. Bursts often come a few months after a market low.</p>
+  </div>`;
+  lineChart($("#breadth"), B.d, [{v: B.above200, color: "var(--series-1)", label: "% of stocks above their 200-day"}, {v: B.golden, color: "var(--series-2)", label: `% with ${D.settings.fast}-day above ${D.settings.slow}-day`}], {fmt: v => v.toFixed(0) + "%", zero: 50});
+  // calendar heatmap: columns are weeks, rows Mon–Fri
+  const days = B.d.slice(-260), cnt = B.crosses.slice(-260), mx = Math.max(1, ...cnt);
+  const first = new Date(days[0] + "T12:00:00"), monday = new Date(first); monday.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+  const cell = 13, gap = 3, top = 18, left = 30;
+  let svg = "", lastMonth = -1, maxCol = 0;
+  days.forEach((d, i) => {
+    const dt = new Date(d + "T12:00:00"), col = Math.floor((dt - monday) / 864e5 / 7), row = (dt.getDay() + 6) % 7; if (row > 4) return;
+    maxCol = Math.max(maxCol, col);
+    const t = cnt[i] / mx, fill = cnt[i] === 0 ? "var(--grid)" : `color-mix(in srgb, var(--series-1) ${Math.round(25 + t * 75)}%, var(--surface-1))`;
+    svg += `<rect x="${left + col * (cell + gap)}" y="${top + row * (cell + gap)}" width="${cell}" height="${cell}" rx="2" fill="${fill}"><title>${fmtDate(d)} ${d.slice(0, 4)}: ${cnt[i]} golden cross${cnt[i] === 1 ? "" : "es"}</title></rect>`;
+    if (dt.getMonth() !== lastMonth && row <= 1) { lastMonth = dt.getMonth(); svg += `<text x="${left + col * (cell + gap)}" y="12" font-size="10" fill="var(--text-secondary)">${dt.toLocaleDateString(undefined, {month: "short"})}</text>`; }
+  });
+  ["Mon", "", "Wed", "", "Fri"].forEach((l, r) => { if (l) svg += `<text x="0" y="${top + r * (cell + gap) + 10}" font-size="10" fill="var(--text-secondary)">${l}</text>`; });
+  $("#heat").innerHTML = `<div style="overflow-x:auto"><svg viewBox="0 0 ${left + (maxCol + 1) * (cell + gap)} ${top + 5 * (cell + gap)}" style="min-width:640px;width:100%;height:auto" role="img" aria-label="Golden crosses per trading day over the past year">${svg}</svg></div>`;
 }
 
 function renderTiles() {
@@ -259,16 +479,31 @@ function renderDetail(t) {
       ${fact("Earnings", r.earnings ? (r.earnings_soon ? `<span class="tag t-warn">⚠ ${fmtDate(r.earnings)}</span>` : fmtDate(r.earnings)) : "–")}
       ${h ? fact("First flagged", fmtDate(h.first_flagged)) : ""}
     </div>
+    <div class="facts">
+      ${fact("Market cap", fmtCap(r.market_cap))}
+      ${fact("P/E", r.pe == null ? "–" : r.pe.toFixed(1) + (r.forward_pe ? ` <span class="sub">(fwd ${r.forward_pe.toFixed(1)})</span>` : ""))}
+      ${fact("Dividend yield", r.div_yield == null ? "–" : r.div_yield.toFixed(2) + "%")}
+      ${fact("Profitable", r.profitable == null ? "–" : r.profitable ? "Yes" : "No")}
+      ${fact("From 52-week high", fmtPct(r.from_high_pct, 1))}
+      ${fact("Analysts", r.analyst_rating ? esc(r.analyst_rating.replace("_", " ")) + (r.target_upside_pct != null ? ` <span class="sub">(target ${fmtPct(r.target_upside_pct, 0)})</span>` : "") : "–")}
+      ${fact("Upgrades / downgrades (30d)", r.upgrades_30d == null ? "–" : `${r.upgrades_30d} / ${r.downgrades_30d ?? 0}`)}
+      ${fact("Insider buys (90d)", r.insider_buys_90d == null ? "–" : r.insider_buys_90d + (r.insider_buy_value ? ` <span class="sub">(${fmtMoney(r.insider_buy_value)})</span>` : ""))}
+    </div>
+    ${r.latest_upgrade ? `<p class="sub" style="margin:-4px 0 8px">Latest upgrade: ${esc(r.latest_upgrade.firm)} to ${esc(r.latest_upgrade.to)}${r.latest_upgrade.from ? " from " + esc(r.latest_upgrade.from) : ""}, ${fmtDate(r.latest_upgrade.date)}</p>` : ""}
     <div class="cols"><div>
       <div class="chart-head">
         <h3 style="margin:0">Before and after the cross</h3>
-        <div class="legend"><span><i style="background:var(--series-price)"></i>Price</span><span><i style="background:var(--series-1)"></i>${D.settings.fast}-day</span><span><i style="background:var(--series-2)"></i>${D.settings.slow}-day</span></div>
+        <div class="legend"><span><i style="background:var(--series-price)"></i>Price</span><span><i style="background:var(--series-1)"></i>${D.settings.fast}-day</span><span><i style="background:var(--series-2)"></i>${D.settings.slow}-day</span>${showSpy && D.spy ? '<span><i style="background:var(--series-3)"></i>S&amp;P 500 (scaled)</span>' : ""}</div>
+        <button class="toggle" data-toggle="spy" aria-pressed="${showSpy}" ${D.spy ? "" : "hidden"}>Compare S&amp;P 500</button>
+        <button class="toggle" data-toggle="marks" aria-pressed="${showMarks}">Earnings &amp; news</button>
         <div class="range">${[[65, "3M"], [130, "6M"], [260, "1Y"], [520, "2Y"]].map(([n, l]) => `<button data-range="${n}" aria-pressed="${range === n}">${l}</button>`).join("")}</div>
       </div>
       <div class="chart" id="chart"></div>
       <button class="small-btn" id="showdata" style="margin-top:6px">Show data table</button>
       <div id="datatable"></div>
       ${isA ? `<p class="note">The dashed marker is a straight-line projection of the last ${D.settings.trend_days} days' trend, not a prediction.</p>` : ""}
+      ${showMarks ? '<p class="note"><b>E</b> marks past earnings reports; dots along the top mark days with news stories.</p>' : ""}
+      ${showSpy && D.spy ? '<p class="note">The S&amp;P 500 line is rescaled to start at the same price as the stock, so you can see which did better over the period shown.</p>' : ""}
     </div><div>
       <h3>Recent news</h3>
       ${r.news && r.news.length ? `<ul class="news">${r.news.map(n => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="src">${esc(n.publisher || "")}${n.time ? " · " + esc(new Date(n.time).toLocaleDateString(undefined, {month: "short", day: "numeric"})) : ""}</div></li>`).join("")}</ul>` : '<p class="sub">No recent news from Yahoo Finance.</p>'}
@@ -283,7 +518,15 @@ function drawChart(r) {
   const n = Math.min(range, S.d.length), off = S.d.length - n;
   const d = S.d.slice(off), c = S.c.slice(off), f = S.f.slice(off), s = S.s.slice(off);
   const W = 760, H = 300, m = {l: 8, r: 64, t: 14, b: 26}, iw = W - m.l - m.r, ih = H - m.t - m.b;
-  const vals = [...c, ...f, ...s].filter(v => v != null);
+  let spy = null;
+  if (showSpy && D.spy) {
+    const m0 = new Map(D.spy.d.map((x, i) => [x, D.spy.c[i]]));
+    let raw = d.map(x => m0.get(x) ?? null);
+    for (let i = 1; i < raw.length; i++) if (raw[i] == null) raw[i] = raw[i - 1];
+    const i0 = raw.findIndex((v, i) => v != null && c[i] != null);
+    if (i0 >= 0) spy = raw.map(v => v == null ? null : v / raw[i0] * c[i0]);
+  }
+  const vals = [...c, ...f, ...s, ...(spy || [])].filter(v => v != null);
   let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
   const x = i => m.l + (n === 1 ? 0 : i / (n - 1) * iw), y = v => m.t + (hi - v) / (hi - lo) * ih;
   const path = arr => arr.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).reduce((acc, p) => {
@@ -300,15 +543,24 @@ function drawChart(r) {
     const ex = Math.min(m.l + iw, x(n - 1) + Math.max(4, r.est_days_to_cross / (n - 1) * iw));
     marker = `<line x1="${ex}" x2="${ex}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" stroke-dasharray="2 4"/><text x="${ex - 6}" y="${m.t + 11}" font-size="11" fill="var(--text-primary)" text-anchor="end">Expected ~${fmtDate(r.expected_cross_date)}</text>`;
   }
+  let marks = "";
+  if (showMarks) {
+    const pos = new Map(d.map((x, i) => [x, i]));
+    const near = day => { if (pos.has(day)) return pos.get(day); const i = d.findIndex(x => x >= day); return i > 0 ? i : null; };
+    (r.past_earnings || []).forEach(e => { const i = near(e); if (i != null) marks += `<g><title>Earnings ${fmtDate(e)}</title><line x1="${x(i)}" x2="${x(i)}" y1="${m.t + ih - 14}" y2="${m.t + ih}" stroke="var(--text-secondary)"/><text x="${x(i)}" y="${m.t + ih - 17}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text-secondary)">E</text></g>`; });
+    (r.news || []).forEach(nw => { if (!nw.time) return; const day = new Date(nw.time).toISOString().slice(0, 10); const i = near(day); if (i != null) marks += `<circle cx="${x(i)}" cy="${m.t + 3}" r="3.5" fill="var(--series-3)"><title>${esc(fmtDate(day) + ": " + nw.title)}</title></circle>`; });
+  }
   const lastLbl = (arr, color, label) => { const v = arr[n - 1]; return v == null ? "" : `<text x="${m.l + iw + 6}" y="${y(v) + 4}" font-size="11" font-weight="600" fill="var(--text-primary)"><tspan fill="${color}">■</tspan> ${label}</text>`; };
   $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(r.ticker)} price with ${D.settings.fast}- and ${D.settings.slow}-day moving averages">
     ${grid.join("")}${xt.join("")}
     <path d="${path(c)}" fill="none" stroke="var(--series-price)" stroke-width="1.5"/>
     <path d="${path(s)}" fill="none" stroke="var(--series-2)" stroke-width="2"/>
     <path d="${path(f)}" fill="none" stroke="var(--series-1)" stroke-width="2"/>
+    ${spy ? `<path d="${path(spy)}" fill="none" stroke="var(--series-3)" stroke-width="1.5" stroke-dasharray="4 3"/>` : ""}
     ${marker}
     <line id="xh" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" stroke-width="1" visibility="hidden"/>
     <rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>
+    ${marks}
   </svg>`;
   const svg = $("#chart svg"), tip = $("#tip"), xh = svg.querySelector("#xh");
   svg.querySelector("#hit").addEventListener("mousemove", e => {
@@ -316,7 +568,7 @@ function drawChart(r) {
     const p = pt.matrixTransform(svg.getScreenCTM().inverse());
     const i = Math.max(0, Math.min(n - 1, Math.round((p.x - m.l) / iw * (n - 1))));
     xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
-    tip.innerHTML = `<b>${fmtDate(d[i])}</b><br>Price ${fmtNum(c[i])}<br><span style="color:var(--series-1)">■</span> ${D.settings.fast}-day ${fmtNum(f[i])}<br><span style="color:var(--series-2)">■</span> ${D.settings.slow}-day ${fmtNum(s[i])}`;
+    tip.innerHTML = `<b>${fmtDate(d[i])}</b><br>Price ${fmtNum(c[i])}<br><span style="color:var(--series-1)">■</span> ${D.settings.fast}-day ${fmtNum(f[i])}<br><span style="color:var(--series-2)">■</span> ${D.settings.slow}-day ${fmtNum(s[i])}${spy && spy[i] != null && spy[0] != null ? `<br><span style="color:var(--series-3)">■</span> S&amp;P 500 ${fmtPct((spy[i] / spy[0] - 1) * 100, 1)} vs stock ${fmtPct((c[i] / c[0] - 1) * 100, 1)}` : ""}`;
     tip.style.display = "block";
     tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 10, e.pageX + 14) + "px"; tip.style.top = (e.pageY - 10) + "px";
   });
@@ -341,7 +593,7 @@ function init() {
   document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
     tab = b.dataset.tab; document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === b)); renderTable();
   });
-  ["#q", "#idx", "#sector", "#minp", "#minv", "#earn"].forEach(s => $(s).addEventListener("input", renderTable));
+  ["#q", "#idx", "#sector", "#minp", "#minv", "#earn", "#mcap", "#maxpe", "#prof", "#div", "#upg", "#ins", "#nearhi"].forEach(s => $(s).addEventListener("input", renderTable));
   $("#tbl thead").addEventListener("click", e => {
     const th = e.target.closest("th"); if (!th) return;
     const k = th.dataset.k, cur = sort[tab];
@@ -350,6 +602,8 @@ function init() {
   });
   $("#tbl tbody").addEventListener("click", e => { const tr = e.target.closest("tr[data-t]"); if (tr) renderDetail(tr.dataset.t); });
   $("#detail").addEventListener("click", e => {
+    const tg = e.target.closest("[data-toggle]");
+    if (tg) { if (tg.dataset.toggle === "spy") showSpy = !showSpy; else showMarks = !showMarks; renderDetail(selected); return; }
     const b = e.target.closest("[data-range]"); if (!b) return;
     range = +b.dataset.range; renderDetail(selected);
   });
