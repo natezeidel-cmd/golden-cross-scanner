@@ -1,6 +1,6 @@
 """Builds the data behind the online dashboard (docs/index.html reads docs/data.json).
 
-Per flagged ticker: a year of price with the 50/200-day lines (for the before/after chart),
+Per flagged ticker: two years of price with the 50/200-day lines (for the before/after chart),
 expected cross date, performance since the cross, recent news, next earnings date, sector.
 Also keeps data/history.json, a running log of every ticker the scanner has flagged, and
 computes how often an "approaching" signal turned into a cross over the past year.
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 HISTORY = ROOT / "data" / "history.json"
 EXTRAS_CACHE = ROOT / "data" / "extras.json"  # last good sector/earnings per ticker, in case Yahoo rate-limits
-CHART_DAYS = 260  # about a year of trading days
+CHART_DAYS = 520  # about two years of trading days (prices are downloaded for 3y so the 200-day line covers all of it)
 
 
 def _num(x, nd=2):
