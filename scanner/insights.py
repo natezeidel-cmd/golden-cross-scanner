@@ -254,7 +254,7 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
     cross_count = np.zeros(len(ref)); death_count = np.zeros(len(ref))
     score_for = score_for or set()
     removed = removed or set()
-    surv = {"removed_tickers": 0, "removed_events": 0, "removed_trades": 0}
+    surv = {"removed_tickers": 0, "removed_events": 0, "removed_trades": 0, "removed_too_short": 0}
 
     names, events, trades, shorts, current, death_rows = [], [], [], [], {}, []
     for t in tickers:
@@ -263,6 +263,8 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
             continue
         p = _prep(df)
         if p is None:
+            if t in removed:
+                surv["removed_too_short"] += 1
             continue
         close, c, diff, slow = p["close"], p["c"], p["diff"], p["slow"]
         # A stock whose prices stop well before today was delisted or taken over: positions are

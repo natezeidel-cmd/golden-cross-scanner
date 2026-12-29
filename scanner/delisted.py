@@ -74,7 +74,8 @@ def load(listed: set[str]) -> tuple[dict[str, pd.DataFrame], dict]:
     """Prices for removed stocks that are no longer listed today, plus coverage numbers."""
     rem = removals()
     gone = sorted({r["ticker"] for r in rem} - listed)
-    prices = data.history(gone) if gone else {}
+    # 5 years: a stock that stopped trading in 2024 still needs ~200 earlier days for its 200-day average
+    prices = data.history(gone, period="5y") if gone else {}
     info = {"removed_from_sp500": len({r["ticker"] for r in rem}), "no_longer_listed": len(gone),
             "with_prices": len(prices), "since": (date.today() - timedelta(days=365 * YEARS)).isoformat()}
     log.info("survivorship: %s", info)

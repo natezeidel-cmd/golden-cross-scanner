@@ -28,22 +28,22 @@ def _split(df: pd.DataFrame, tickers: list[str]) -> dict[str, pd.DataFrame]:
     return out
 
 
-def _download(tickers: list[str]) -> dict[str, pd.DataFrame]:
+def _download(tickers: list[str], period: str = "3y") -> dict[str, pd.DataFrame]:
     df = yf.download(
-        tickers, period="3y", interval="1d", group_by="ticker",
+        tickers, period=period, interval="1d", group_by="ticker",
         auto_adjust=False, threads=True, progress=False,  # split-adjusted only, like FinViz and most charts
     )
     return _split(df, tickers)
 
 
-def history(tickers: list[str]) -> dict[str, pd.DataFrame]:
+def history(tickers: list[str], period: str = "3y") -> dict[str, pd.DataFrame]:
     """Return {ticker: DataFrame with Close/Volume}. Tickers Yahoo has no data for are left out."""
     result: dict[str, pd.DataFrame] = {}
     n = config.DOWNLOAD_CHUNK
     for i in range(0, len(tickers), n):
         chunk = tickers[i:i + n]
         try:
-            result.update(_download(chunk))
+            result.update(_download(chunk, period))
         except Exception as e:  # noqa: BLE001
             log.warning("chunk %d failed: %s", i // n, e)
         log.info("downloaded %d/%d", min(i + n, len(tickers)), len(tickers))
@@ -55,7 +55,7 @@ def history(tickers: list[str]) -> dict[str, pd.DataFrame]:
         time.sleep(10)
         for i in range(0, len(missing), 100):
             try:
-                result.update(_download(missing[i:i + 100]))
+                result.update(_download(missing[i:i + 100], period))
             except Exception as e:  # noqa: BLE001
                 log.warning("retry failed: %s", e)
             time.sleep(2)
