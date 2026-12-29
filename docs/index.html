@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nate's Golden Cross Dashboard</title>
+<title>NZ17 · Golden Cross</title>
 <style>
 :root{
   color-scheme:light;
-  --surface-0:#f3f5fb; --surface-1:#ffffff; --border:#e3e6ea; --grid:#eceef1;
+  --surface-0:#f6f4ef; --surface-1:#ffffff; --border:#e3e6ea; --grid:#eceef1;
   --text-primary:#191919; --text-secondary:#666666; --link:#1f6fd1;
   --series-price:#8a8f98; --series-1:#257de0; --series-2:#f47230;
   --good:#067647; --good-bg:#dcfae6; --warn:#93370d; --warn-bg:#fef0c7; --bad:#b42318; --bad-bg:#fee4e2;
-  --accent-bg:#eef4fd;
-  --c1:#6366f1; --c2:#06b6d4; --c3:#f59e0b; --c4:#ec4899; --c5:#10b981; --c6:#8b5cf6;
-  --gold-a:#fde68a; --gold-b:#f59e0b;
-  --hero:linear-gradient(120deg,#0f172a 0%,#312e81 45%,#0e7490 100%);
+  --accent-bg:#f3eee4;
+  --c1:#a8874f; --c2:#2f3e55; --c3:#5c7465; --c4:#7b3343; --c5:#6b7280; --c6:#8c6d3f;
+  --gold-a:#ecd9b0; --gold-b:#b8935a; --ink:#16161a;
+  --hero:linear-gradient(135deg,#0b0b0d 0%,#17171c 55%,#221d16 100%);
+  --serif:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif;
 }
 @media (prefers-color-scheme:dark){
   :root{
     color-scheme:dark;
-    --surface-0:#0d1020; --surface-1:#191919; --border:#2c2e33; --grid:#25272b;
+    --surface-0:#0e0e10; --surface-1:#191919; --border:#2c2e33; --grid:#25272b;
     --text-primary:#efefef; --text-secondary:#9c9c9c; --link:#6aa8f5;
     --series-price:#8b9099; --series-1:#338ced; --series-2:#e76624;
     --good:#4ade80; --good-bg:#12321f; --warn:#fbbf24; --warn-bg:#3a2a07; --bad:#f87171; --bad-bg:#3b1414;
-    --accent-bg:#17233a;
+    --accent-bg:#221e17; --c2:#8fa3c0; --c3:#8fb19c; --c4:#c07a88; --c5:#9ca3af;
   }
 }
 *{box-sizing:border-box} [hidden]{display:none!important}
@@ -31,34 +32,32 @@ body{margin:0;font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;ba
 .viz-root{min-height:100vh;background:var(--surface-0)}
 a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
 header{padding:26px 24px 30px;max-width:1280px;margin:0 auto}
-.hero{background:var(--hero);color:#fff;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(49,46,129,.25)}
-.hero::after{content:"";position:absolute;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.35),transparent 65%);pointer-events:none}
-.hero .sub{color:rgba(255,255,255,.75)}
-.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a5f3fc;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;margin-bottom:10px}
-.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--gold-b);box-shadow:0 0 10px var(--gold-b)}
-.gold{background:linear-gradient(90deg,var(--gold-a),var(--gold-b));-webkit-background-clip:text;background-clip:text;color:transparent}
-h1{font-size:30px;margin:0 0 6px;letter-spacing:-.01em} .sub{color:var(--text-secondary);font-size:13px}
+.hero{background:var(--hero);color:#f5f1e8;position:relative;overflow:hidden;border-bottom:1px solid rgba(184,147,90,.55)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--gold-b),transparent)}
+.hero::before{content:"";position:absolute;right:-80px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(184,147,90,.18),transparent 70%);pointer-events:none}
+.hero .sub{color:rgba(245,241,232,.6);letter-spacing:.02em}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-a);margin-bottom:12px}
+.kicker .sep{width:28px;height:1px;background:var(--gold-b)}
+.gold{font-family:var(--serif);font-style:italic;font-weight:400;background:linear-gradient(90deg,var(--gold-a),var(--gold-b) 60%,#e8cf9c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-weight:300;letter-spacing:.14em}
+h1{font-size:38px;margin:0 0 8px;font-weight:300;letter-spacing:.01em} .sub{color:var(--text-secondary);font-size:13px}
 main{max-width:1280px;margin:0 auto;padding:0 24px 40px}
 .warn-box{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
-.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px 14px;border-top:4px solid var(--c1);box-shadow:0 2px 10px rgba(15,23,42,.05)}
-.tiles .tile:nth-child(5n+2){border-top-color:var(--c2)} .tiles .tile:nth-child(5n+3){border-top-color:var(--c3)}
-.tiles .tile:nth-child(5n+4){border-top-color:var(--c4)} .tiles .tile:nth-child(5n+5){border-top-color:var(--c5)}
-.tiles .tile:nth-child(5n+1) .v{color:var(--c1)} .tiles .tile:nth-child(5n+2) .v{color:var(--c2)} .tiles .tile:nth-child(5n+3) .v{color:var(--c3)}
-.tiles .tile:nth-child(5n+4) .v{color:var(--c4)} .tiles .tile:nth-child(5n+5) .v{color:var(--c5)}
-.hr-grid .tile:nth-child(6n+2){border-top-color:var(--c2)} .hr-grid .tile:nth-child(6n+3){border-top-color:var(--c3)}
-.hr-grid .tile:nth-child(6n+4){border-top-color:var(--c4)} .hr-grid .tile:nth-child(6n+5){border-top-color:var(--c5)} .hr-grid .tile:nth-child(6n){border-top-color:var(--c6)}
-.tile .k{color:var(--text-secondary);font-size:12px} .tile .v{font-size:26px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:4px;padding:14px 16px;border-top:2px solid var(--c1);box-shadow:0 1px 2px rgba(22,22,26,.04)}
+.tile .v{font-family:var(--serif)}
+.tile .k{color:var(--text-secondary);font-size:11px;letter-spacing:.12em;text-transform:uppercase} .tile .v{font-size:30px;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}
 .tile .n{color:var(--text-secondary);font-size:12px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:8px;overflow-x:auto} .tab{white-space:nowrap}
 .tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:inherit;color:var(--text-secondary);cursor:pointer}
-.tab:hover{color:var(--c1)}
-.tab[aria-selected=true]{color:var(--c1);border-image:linear-gradient(90deg,var(--c1),var(--c2)) 1;font-weight:650;background:linear-gradient(180deg,transparent 60%,var(--accent-bg))}
+.tab{letter-spacing:.04em}
+.tab:hover{color:var(--text-primary)}
+.tab[aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--c1);font-weight:600}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
 .filters input,.filters select{font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-primary)}
 .filters input[type=search]{min-width:200px} .filters label{color:var(--text-secondary);font-size:13px;display:flex;gap:6px;align-items:center}
 .count{color:var(--text-secondary);font-size:13px;margin-left:auto}
-.table-wrap{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;overflow:auto}
+.table-wrap{background:var(--surface-1);border:1px solid var(--border);border-radius:4px;overflow:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th{position:sticky;top:0;background:var(--accent-bg);text-align:left;font-weight:600;color:var(--text-secondary);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
 th.sorted{color:var(--text-primary)} th .arr{font-size:10px;margin-left:3px}
@@ -72,8 +71,8 @@ tbody tr{cursor:pointer} tbody tr:hover{background:var(--accent-bg)} tbody tr.se
 .name{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .empty{padding:24px;text-align:center;color:var(--text-secondary)}
 #detail{margin-top:16px}
-.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px 18px;border-top:4px solid transparent;border-image:none;box-shadow:0 2px 12px rgba(15,23,42,.05);background-image:linear-gradient(var(--surface-1),var(--surface-1)),linear-gradient(90deg,var(--c1),var(--c2),var(--c3));background-origin:border-box;background-clip:padding-box,border-box}
-.panel h2{margin:0;font-size:18px} .panel .meta{color:var(--text-secondary);font-size:13px;margin:2px 0 10px}
+.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:4px;padding:18px 20px;border-top:2px solid var(--c1);box-shadow:0 1px 3px rgba(22,22,26,.04)}
+.panel h2{margin:0;font-size:22px;font-family:var(--serif);font-weight:400} .panel .meta{color:var(--text-secondary);font-size:13px;margin:2px 0 10px}
 .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:8px 0 12px}
 .fact .k{color:var(--text-secondary);font-size:12px} .fact .v{font-weight:600;font-variant-numeric:tabular-nums}
 .chart-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -81,7 +80,7 @@ tbody tr{cursor:pointer} tbody tr:hover{background:var(--accent-bg)} tbody tr.se
 .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px;border-radius:1px}
 .range{margin-left:auto;display:flex;gap:4px}
 .range button,.small-btn{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-secondary);cursor:pointer}
-.range button[aria-pressed=true]{color:var(--text-primary);border-color:var(--series-1)}
+.range button[aria-pressed=true]{color:var(--text-primary);border-color:var(--c1);background:var(--accent-bg)}
 .chart{position:relative;margin-top:6px}
 .chart svg{display:block;width:100%;height:auto}
 .tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;white-space:nowrap}
@@ -107,15 +106,15 @@ h3{font-size:14px;margin:0 0 6px}
 .score-box{background:var(--accent-bg);border-radius:8px;padding:8px 12px;margin:0 0 10px} .score-box summary{cursor:pointer}
 .more{color:var(--link);background:none;border:0;font:inherit;font-size:13px;cursor:pointer;padding:0}
 .toggle{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-secondary);cursor:pointer}
-.toggle[aria-pressed=true]{color:var(--text-primary);border-color:var(--series-3)}
+.toggle[aria-pressed=true]{color:var(--text-primary);border-color:var(--c1);background:var(--accent-bg)}
 :root{--series-3:#7c4dce} @media (prefers-color-scheme:dark){:root{--series-3:#a47ef0}}
 </style>
 </head>
 <body>
 <div class="viz-root">
 <div class="hero"><header>
-  <div class="kicker"><span class="dot"></span>Nate's market scanner</div>
-  <h1>Nate's <span class="gold">Golden Cross</span> Dashboard</h1>
+  <div class="kicker">NZ17 <span class="sep"></span> Market Desk</div>
+  <h1><span class="mono">NZ17</span> <span class="gold">Golden Cross</span></h1>
   <div class="sub" id="updated">Loading…</div>
 </header></div>
 <main>
@@ -132,8 +131,8 @@ h3{font-size:14px;margin:0 0 6px}
     <button class="tab" role="tab" data-tab="backtest" aria-selected="false">Backtest</button>
     <button class="tab" role="tab" data-tab="works" aria-selected="false">What works</button>
     <button class="tab" role="tab" data-tab="market" aria-selected="false">Market</button>
-    <button class="tab" role="tab" data-tab="claude" aria-selected="false">Claude's $100k</button>
-    <button class="tab" role="tab" data-tab="claudeshort" aria-selected="false">Claude's shorts</button>
+    <button class="tab" role="tab" data-tab="claude" aria-selected="false">NZ's $100k</button>
+    <button class="tab" role="tab" data-tab="claudeshort" aria-selected="false">NZ's shorts</button>
   </div>
 
   <div class="filters" id="filters">
@@ -571,10 +570,10 @@ function renderClaude(kind) {
   const posRow = p => `<tr><td><b>${esc(p.t)}</b></td><td class="num">${p.shares.toFixed(2)}</td><td class="num">${fmtNum(p.cost / p.shares)}</td><td class="num">${fmtNum(p.price)}</td><td class="num">${fmtMoney(p.value)}</td><td class="num">${(p.value / total * 100).toFixed(1)}%</td><td class="num ${cls(p.ret)}">${fmtPct(p.ret, 1)}</td><td>${fmtDate(p.opened)}</td><td class="sub" style="white-space:normal;min-width:240px">${esc(p.thesis || "")}</td></tr>`;
   const tradeRow = t => `<tr><td>${fmtDate(t.date)} ${t.date.slice(2, 4)}</td><td>${sideTag(t.side)}</td><td><b>${esc(t.ticker)}</b></td><td class="num">${fmtNum(t.price)}</td><td class="num">${fmtMoney(t.value)}</td><td class="num ${cls(t.pnl)}">${t.pnl == null ? "" : fmtMoney(t.pnl)}</td><td class="sub" style="white-space:normal;min-width:260px">${esc(t.reason)}</td></tr>`;
   $("#stats").innerHTML = `<div class="panel">
-    <h2>Claude's ${short ? "$100k short account" : "$100k paper account"}</h2>
+    <h2>NZ's ${short ? "$100k short account" : "$100k paper account"}</h2>
     <div class="meta">${short
-      ? "A separate $100k account, kept apart from the long one. Claude sells short stocks from the death-cross list with its own judgement each weekday after the pre-close scan, and explains each trade. A short makes money when the price falls. No position over 20%, and total shorts never exceed the account's value (no leverage). Trades fill at the scan's price."
-      : "Claude picks the trades with its own judgement each weekday after the pre-close scan, using the scan's data, and explains each one. Long only, no leverage, no position over 20%. Trades fill at the scan's price."} Simulated money; not investment advice.${CP.started ? ` Started ${fmtDate(CP.started)} ${CP.started.slice(0, 4)}.` : " The first trades haven't been made yet."}</div>
+      ? "A separate $100k account, kept apart from the long one. An AI trader sells short stocks from the death-cross list with its own judgement each weekday after the pre-close scan, and explains each trade. A short makes money when the price falls. No position over 20%, and total shorts never exceed the account's value (no leverage). Trades fill at the scan's price."
+      : "An AI trader picks the trades with its own judgement each weekday after the pre-close scan, using the scan's data, and explains each one. Long only, no leverage, no position over 20%. Trades fill at the scan's price."} Simulated money; not investment advice.${CP.started ? ` Started ${fmtDate(CP.started)} ${CP.started.slice(0, 4)}.` : " The first trades haven't been made yet."}</div>
     <div class="hr-grid">
       ${tile("Account value", fmtMoney(total), `started at ${fmtMoney(CP.start_cash)}`)}
       ${tile("Return", `<span class="${cls(ret)}">${fmtPct(ret, 2)}</span>`)}
@@ -583,7 +582,7 @@ function renderClaude(kind) {
               : tile("Cash", fmtMoney(CP.cash), `${(CP.cash / total * 100).toFixed(0)}% of the account`)}
       ${tile("Trades", CP.trades.length, closed.length ? `${wins} of ${closed.length} ${short ? "covers" : "sales"} at a profit` : "")}
     </div>
-    ${note ? `<div class="warn-box" style="background:var(--accent-bg);color:var(--text-primary)"><b>Claude's note, ${fmtDate(note.date)}:</b> ${esc(note.text)}</div>` : ""}
+    ${note ? `<div class="warn-box" style="background:var(--accent-bg);color:var(--text-primary)"><b>Trader's note, ${fmtDate(note.date)}:</b> ${esc(note.text)}</div>` : ""}
     ${CP.history.length > 1 ? '<div id="cpchart"></div>' : ""}
     <h3 style="margin-top:12px">${short ? "Short positions" : "Holdings"} (${pos.length})</h3>
     ${miniTable([["Ticker"], ["Shares", "num"], [short ? "Avg short price" : "Avg cost", "num"], ["Price", "num"], ["Value", "num"], ["Weight", "num"], ["Return", "num"], [short ? "Shorted" : "Bought"], [short ? "Why I'm short" : "Why I own it"]], pos.map(posRow), short ? "No shorts open." : "All cash for now.")}
@@ -592,7 +591,7 @@ function renderClaude(kind) {
   </div>`;
   if (CP.history.length > 1) {
     const h = CP.history, s0 = h.find(x => x.spy)?.spy;
-    lineChart($("#cpchart"), h.map(x => x.date), [{v: h.map(x => x.value), color: "var(--series-1)", label: short ? "Claude's short account" : "Claude's account"}, {v: h.map(x => x.spy && s0 ? CP.start_cash * x.spy / s0 : null), color: "var(--series-price)", label: "S&P 500 (SPY)", dash: "4 3"}], {fmt: v => "$" + (v / 1000).toFixed(1) + "k"});
+    lineChart($("#cpchart"), h.map(x => x.date), [{v: h.map(x => x.value), color: "var(--series-1)", label: short ? "NZ's short account" : "NZ's account"}, {v: h.map(x => x.spy && s0 ? CP.start_cash * x.spy / s0 : null), color: "var(--series-price)", label: "S&P 500 (SPY)", dash: "4 3"}], {fmt: v => "$" + (v / 1000).toFixed(1) + "k"});
   }
 }
 
@@ -620,7 +619,7 @@ function renderDetail(t) {
       <div class="facts">${fact("Status", dr.status === "crossed" ? `<span class="tag t-bad">Death cross ${fmtDate(dr.cross_date)}</span>` : `<span class="tag t-warn">Approaching (~${Math.max(1, Math.ceil(dr.est_days_to_cross || 1))}d)</span>`)}
       ${fact("Price", fmtNum(dr.price))}${fact(`${D.settings.fast} vs ${D.settings.slow}-day`, fmtPct(dr.gap_pct))}${fact("Gap change, 5d", fmtPct(dr.gap_change_pct))}
       ${fact("3-month return", fmtPct(dr.mom60, 1))}${fact("From 52-week high", fmtPct(dr.from_high_pct, 1))}${fact("200-day, past month", fmtPct(dr.slope200, 2))}${fact("Volume vs 100-day", dr.vol_surge == null ? "–" : dr.vol_surge.toFixed(2) + "×")}</div>
-      <p class="note">A death cross is the ${D.settings.fast}-day average falling below the ${D.settings.slow}-day: the bearish mirror of a golden cross. Claude's short account picks from this list. Charts and news are only fetched for the golden-cross lists.</p></div>`;
+      <p class="note">A death cross is the ${D.settings.fast}-day average falling below the ${D.settings.slow}-day: the bearish mirror of a golden cross. NZ's short account picks from this list. Charts and news are only fetched for the golden-cross lists.</p></div>`;
     return;
   }
   document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.t === t));
