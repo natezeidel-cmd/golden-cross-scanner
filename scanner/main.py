@@ -10,6 +10,7 @@ Env vars:
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import smtplib
@@ -21,7 +22,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from . import config, dashboard, data, report, signals, universe
+from . import briefing, config, dashboard, data, report, signals, universe
 
 log = logging.getLogger("scanner")
 ET = ZoneInfo("America/New_York")
@@ -178,6 +179,17 @@ def main() -> int:
             dashboard.build(results, prices, stats, warnings, slot, run_time)
         except Exception:  # noqa: BLE001 - the email matters more than the dashboard
             log.exception("dashboard build failed; sending the email anyway")
+        try:  # morning briefing before the open; watchlist alerts and stop-losses on every run
+            d = json.loads((Path(dashboard.DOCS) / "data.json").read_text())
+            block = briefing.morning(d, os.environ.get("DASHBOARD_URL")) if slot == "pre-open" else briefing.alerts_block(d)
+            if block:
+                body = body.replace("<body>", "<body>" + block, 1)
+                if slot == "pre-open":
+                    subject = "Morning briefing + " + subject
+                elif briefing.watchlist_alerts(d):
+                    subject = "Watchlist alert + " + subject
+        except Exception:  # noqa: BLE001
+            log.exception("briefing failed; sending the plain report")
         if os.environ.get("DASHBOARD_URL"):
             body = body.replace("</body>", f'<p class="note"><a href="{os.environ["DASHBOARD_URL"]}">Open the '
                                 "dashboard</a> for charts, news and the tracker.</p></body>")

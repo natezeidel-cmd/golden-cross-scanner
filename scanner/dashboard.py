@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config, insights
+from . import claude_trader, config, delisted, insights
 
 log = logging.getLogger(__name__)
 
@@ -28,6 +28,13 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 HISTORY = ROOT / "data" / "history.json"
 EXTRAS_CACHE = ROOT / "data" / "extras.json"  # last good sector/earnings per ticker, in case Yahoo rate-limits
+WATCHLIST_FILE = ROOT / "data" / "watchlist.json"  # tickers that get email alerts (edit on GitHub)
+DEATH_DETAIL = 50  # death-cross stocks that get fundamentals, news and a chart
+# S&P 500 sector ETFs with each sector's approximate share of the index (box sizes on the sector map).
+SECTORS = {"XLK": ("Technology", 33), "XLF": ("Financials", 13), "XLY": ("Consumer Discretionary", 10.5),
+           "XLC": ("Communication Services", 10), "XLV": ("Health Care", 9.5), "XLI": ("Industrials", 8.5),
+           "XLP": ("Consumer Staples", 5), "XLE": ("Energy", 3), "XLU": ("Utilities", 2.4),
+           "XLRE": ("Real Estate", 2), "XLB": ("Materials", 1.8)}
 CHART_DAYS = 520  # about two years of trading days (prices are downloaded for 3y so the 200-day line covers all of it)
 
 
@@ -282,6 +289,59 @@ def update_history(results: pd.DataFrame, prices: dict[str, pd.DataFrame], run_d
 
 # ---------- the dashboard data file ----------
 
+def series_for(df: pd.DataFrame) -> dict:
+    close = df["Close"].dropna()
+    f = close.rolling(config.FAST_MA).mean()
+    s = close.rolling(config.SLOW_MA).mean()
+    tail = close.index[-CHART_DAYS:]
+    return {
+        "d": [d.date().isoformat() for d in tail],
+        "c": [_num(v) for v in close.loc[tail]],
+        "f": [_num(v) for v in f.loc[tail]],
+        "s": [_num(v) for v in s.loc[tail]],
+        **{k: [_num(v) for v in df[col].reindex(tail)] for k, col in (("o", "Open"), ("h", "High"), ("l", "Low")) if col in df},
+        **({"v": [None if pd.isna(v) else int(v) for v in df["Volume"].reindex(tail)]} if "Volume" in df else {}),
+    }
+
+
+def sectors(prices: dict[str, pd.DataFrame]) -> list[dict]:
+    """Trend of each S&P 500 sector ETF, for the sector map."""
+    spy = prices.get("SPY")
+    spy_c = spy["Close"].dropna() if spy is not None else None
+    out = []
+    for t, (name, weight) in SECTORS.items():
+        df = prices.get(t)
+        if df is None:
+            continue
+        c = df["Close"].dropna()
+        if len(c) < config.SLOW_MA + 5:
+            continue
+        f, s_ = c.rolling(config.FAST_MA).mean().iloc[-1], c.rolling(config.SLOW_MA).mean().iloc[-1]
+        r = lambda n, x=c: (x.iloc[-1] / x.iloc[-1 - n] - 1) * 100 if len(x) > n else None
+        out.append({"ticker": t, "name": name, "weight": weight, "price": _num(c.iloc[-1]),
+                    "ret_1m": _num(r(21), 1), "ret_3m": _num(r(63), 1),
+                    "vs_spy_3m": _num(r(63) - r(63, spy_c), 1) if spy_c is not None and r(63) is not None else None,
+                    "gap_pct": _num((f - s_) / s_ * 100), "above200": bool(c.iloc[-1] > s_)})
+    return out
+
+
+def all_tickers(results: pd.DataFrame, death_rows: list[dict]) -> dict:
+    """Compact status of every scanned ticker, for the watchlist: [name, price, 50-vs-200 gap %, status]."""
+    death = {d["ticker"]: ("D" if d["status"] == "crossed" else "d") for d in death_rows}
+    out = {}
+    for r in results.itertuples():
+        st = {"crossed": "G", "approaching": "A"}.get(r.status) or death.get(r.ticker) or ("+" if (r.gap_pct or 0) > 0 else "-")
+        out[r.ticker] = [str(r.name_ or "")[:28], _num(r.price), _num(r.gap_pct), st]
+    return out
+
+
+def load_watchlist() -> list[str]:
+    try:
+        return [str(t).upper() for t in json.loads(WATCHLIST_FILE.read_text())]
+    except (OSError, ValueError):
+        return []
+
+
 def quotes(prices: dict[str, pd.DataFrame]) -> dict:
     """Latest price and MA state for Claude's held tickers (both books) and the index ETFs (see claude_trader.py)."""
     want = {t for t in config.WATCHLIST if not t.startswith("^")}
@@ -381,7 +441,14 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
     universe = [t for t in results.ticker]
     hr = hit_rate(prices, universe)
     try:
-        extra, events = insights.build(prices, universe, score_for=set(flagged.ticker))
+        try:
+            gone, surv = delisted.load(set(prices) | set(universe))
+        except Exception:  # noqa: BLE001
+            log.exception("dashboard: removed-stock prices unavailable")
+            gone, surv = {}, {}
+        extra, events = insights.build({**prices, **gone}, universe + sorted(gone), score_for=set(flagged.ticker),
+                                       removed=set(gone))
+        extra["survivorship"] = {**surv, **extra.get("survivorship", {})}
         scores = extra.pop("_scores", {})
         for row in rows:
             sc = scores.get(row["ticker"], {}).get(row["status"])
@@ -395,11 +462,41 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
         log.exception("dashboard: backtest/portfolio/breadth failed")
         extra, events = {}, {}
 
+    # Stop-losses for both NZ accounts, on this scan's prices.
+    stops = []
+    try:
+        last = {t: float(df["Close"].dropna().iloc[-1]) for t, df in prices.items() if len(df["Close"].dropna())}
+        stops = claude_trader.run_stops(last, run_date)
+        for m in stops:
+            log.info("stop: %s", m)
+    except Exception:  # noqa: BLE001
+        log.exception("dashboard: stop check failed")
+
+    # Fundamentals, news and a chart for the freshest death crosses, like the golden-cross lists get.
+    drs = extra.get("death_rows", [])
+    pick = sorted(drs, key=lambda d: (d["status"] != "crossed", d.get("days_since_cross") or 0,
+                                      d.get("est_days_to_cross") or 99))[:DEATH_DETAIL]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        dextras = dict(zip([d["ticker"] for d in pick], ex.map(_extras, [d["ticker"] for d in pick])))
+    for d in pick:
+        e = dextras.get(d["ticker"]) or {}
+        earn = e.get("earnings") or cache.get(d["ticker"], {}).get("earnings")
+        d.update({k: e.get(k) for k in ("sector", "news", "market_cap", "pe", "forward_pe", "div_yield", "profitable",
+                                        "analyst_rating", "target_upside_pct", "upgrades_30d", "downgrades_30d",
+                                        "latest_upgrade", "insider_buys_90d", "insider_buy_value", "past_earnings")})
+        d["earnings"] = earn if earn and earn >= today else None
+        d["earnings_soon"] = bool(d["earnings"] and d["earnings"] <= (date.today() + timedelta(days=14)).isoformat())
+        df = prices.get(d["ticker"])
+        if df is not None:
+            d["series"] = series_for(df)
+
     payload = {
         "generated": run_time, "slot": slot, "data_date": run_date, "stats": stats, "warnings": warnings,
         "settings": {"fast": config.FAST_MA, "slow": config.SLOW_MA, "approach_pct": config.APPROACH_PCT,
                      "recent_days": config.RECENT_DAYS, "trend_days": config.TREND_DAYS},
         "hit_rate": hr, "rows": rows, **extra, "quotes": quotes(prices),
+        "stops_today": stops, "sectors": sectors(prices), "watchlist_file": load_watchlist(),
+        "all": all_tickers(results, drs),
         "tracker": sorted(hist.values(), key=lambda h: h.get("last_seen", ""), reverse=True),
     }
     DOCS.mkdir(exist_ok=True)

@@ -67,3 +67,39 @@ def test_approach_starts_once_per_episode():
     diff = np.array([-10, -9, -8, -7, -6, -0.5, -0.4, -0.3, -0.2, -0.1, 1.0])
     slow = np.full(len(diff), 100.0)
     assert insights.approach_starts(diff, slow, 1.0) == [5]
+
+
+def test_parse_sp500_changes():
+    from scanner import delisted
+    html = """<table><thead><tr><th rowspan=2>Effective Date</th><th colspan=2>Added</th><th colspan=2>Removed</th><th rowspan=2>Reason</th></tr>
+    <tr><th>Ticker</th><th>Security</th><th>Ticker</th><th>Security</th></tr></thead><tbody>
+    <tr><td>December 22, 2025</td><td>NEW</td><td>New Co</td><td>OLD.B</td><td>Old Co</td><td>Market cap</td></tr>
+    <tr><td>June 1, 2025</td><td>ABC</td><td>Abc</td><td></td><td></td><td>Spinoff</td></tr></tbody></table>"""
+    out = delisted.parse_changes(html)
+    assert out == [{"ticker": "OLD-B", "name": "Old Co", "date": "2025-12-22"}]
+
+
+def test_delisted_stock_closes_at_last_price():
+    up_down = np.concatenate([np.linspace(50, 150, 300), np.linspace(150, 40, 200)])
+    spy = frame(np.linspace(300, 450, 600))
+    gone = frame(up_down)                      # prices stop 100 days before today
+    prices = {"SPY": spy, "GONE": gone}
+    summary, events = insights.build(prices, ["SPY", "GONE"], removed={"GONE"})
+    assert summary["survivorship"]["removed_tickers"] == 1
+    sp = summary["short_portfolio"]
+    t = (sp["open"] + sp["closed"])[0]
+    assert t["reason"].startswith("delisted") or "climbed" in t["reason"] or "days up" in t["reason"]
+    assert not sp["open"]                      # nothing can stay open in a stock that no longer trades
+    # without the removed flag a stale ticker is ignored entirely
+    s2, _ = insights.build(prices, ["SPY", "GONE"])
+    assert s2["short_portfolio"]["trades"] == 0
+
+
+def test_score_validation_shape():
+    rng = np.random.default_rng(1)
+    prices = {"SPY": frame(np.linspace(300, 450, 700))}
+    for k in range(60):
+        prices[f"S{k}"] = frame(np.exp(np.cumsum(rng.normal(0, 0.02, 700))) * 50)
+    summary, _ = insights.build(prices, list(prices))
+    v = summary["score_validation"]["crossed"]
+    assert v is None or (len(v["groups"]) == 5 and v["tested_signals"] >= 100)

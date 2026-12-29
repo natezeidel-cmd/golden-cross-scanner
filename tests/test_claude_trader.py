@@ -10,6 +10,8 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setattr(ct, "BOOK", tmp_path / "claude_portfolio.json")
     monkeypatch.setattr(ct, "SHORT_BOOK", tmp_path / "claude_short_portfolio.json")
     monkeypatch.setattr(ct, "DATA", tmp_path / "data.json")
+    monkeypatch.setattr(ct.config, "COST_PCT", 0.0)       # the older tests check exact cash; costs get their own test
+    monkeypatch.setattr(ct.config, "BORROW_PCT_YR", 0.0)
 
     def prices(death=None, **px):
         (tmp_path / "data.json").write_text(json.dumps({"data_date": "2026-12-29", "quotes": {"SPY": {"price": px.pop("SPY", 500)}},
@@ -61,3 +63,46 @@ def test_short_book_no_leverage(setup):
         ct.main(["--book", "short", "short", f"D{i}", "20000", "x"])
     with pytest.raises(SystemExit, match="no leverage"):
         ct.main(["--book", "short", "short", "D5", "1000", "too much"])
+
+
+def test_costs_and_borrow_fee(setup, monkeypatch):
+    monkeypatch.setattr(ct.config, "COST_PCT", 0.1)
+    monkeypatch.setattr(ct.config, "BORROW_PCT_YR", 3.65)
+    setup(AAA=100.0)
+    ct.main(["buy", "AAA", "10000", "x"])
+    assert ct.load_book()["cash"] == 100_000 - 10_000 - 10
+    b, (px, _) = ct.load_book(), ct.load_prices()
+    out = ct.sell(b, px, "2026-12-30", "AAA", "all", "flat")
+    assert b["trades"][-1]["pnl"] == -20                     # 0.1% to open + 0.1% to close
+    setup(death={"DDD": 50.0})
+    s = ct.load_book("short"); s["kind"] = "short"
+    ct.short(s, ct.load_prices()[0], "2026-12-29", "DDD", 10_000, "x")
+    s["started"] = "2026-12-29"
+    ct.mark(s, ct.load_prices()[0], "2027-01-08")            # 10 days at 3.65%/yr on $10k = $10
+    assert round(s["borrow_fees"], 2) == 10.0
+
+
+def test_stops_trigger_and_scorecard(setup):
+    setup(AAA=100.0, SPY=500)
+    ct.main(["buy", "AAA", "10000", "x"])
+    assert ct.load_book()["positions"]["AAA"]["stop"] == 88.0          # default 12% below
+    with pytest.raises(SystemExit, match="trigger at once"):
+        ct.main(["stop", "AAA", "101"])
+    ct.main(["stop", "AAA", "95"])
+    setup(AAA=94.0, SPY=490)
+    px, day = ct.load_prices()
+    msgs = ct.run_stops(px, day)
+    b = ct.load_book()
+    assert len(msgs) == 1 and not b["positions"]
+    t = b["trades"][-1]
+    assert t["stopped"] and t["ret_pct"] == -6.0 and t["spy_ret_pct"] == -2.0
+    ct.main(["lesson", "AAA", "Stopped out early; the trend never confirmed."])
+    assert ct.load_book()["trades"][-1]["lesson"].startswith("Stopped")
+
+
+def test_short_stop_above(setup):
+    setup(death={"DDD": 50.0})
+    ct.main(["--book", "short", "short", "DDD", "5000", "x", "--stop", "55"])
+    assert ct.load_book("short")["positions"]["DDD"]["stop"] == 55
+    setup(DDD=56.0)
+    assert ct.run_stops(*ct.load_prices()) and not ct.load_book("short")["positions"]

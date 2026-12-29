@@ -20,6 +20,12 @@ TREND_DAYS = _i("TREND_DAYS", 5)
 # "Recently crossed": the cross happened within this many trading days and the fast MA is still above.
 RECENT_DAYS = _i("RECENT_DAYS", 5)
 
+# Trading costs used by the paper portfolios, backtest and the NZ accounts: a cost per trade
+# (spread + slippage, % of the trade, charged when opening and again when closing) and the
+# yearly fee for borrowing shares to sell short.
+COST_PCT = _f("COST_PCT", 0.10)
+BORROW_PCT_YR = _f("BORROW_PCT_YR", 3.0)
+
 # Noise filters for individual stocks (indexes and ETFs in WATCHLIST are never filtered).
 MIN_PRICE = _f("MIN_PRICE", 1.0)
 MIN_AVG_VOLUME = _f("MIN_AVG_VOLUME", 100_000)

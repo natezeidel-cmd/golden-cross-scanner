@@ -88,3 +88,19 @@ It also has:
 The backtest and portfolio use today's index members, so they carry survivorship bias.
 
 One-time setup: repo **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+
+### Honest numbers, stops, briefing and watchlist
+
+- **Survivorship bias:** stocks removed from the S&P 500 in the last 3 years that no longer trade are
+  added back to the backtests where Yahoo still has their prices (`scanner/delisted.py`, cached in
+  `data/removed.json`). A stock whose prices stop is treated as sold at its last price.
+- **Strength score check:** the What works tab fits the score on the older half of the signals and
+  shows how it did on the newer half it never saw.
+- **Costs:** `COST_PCT` (default 0.10% per trade) and `BORROW_PCT_YR` (default 3% a year on shorts)
+  apply to the paper portfolios, the backtest (switchable) and both NZ accounts.
+- **Stop-losses:** every NZ position has a stop (default 12% below for holdings, 15% above for
+  shorts). Each scan closes positions whose price crossed their stop.
+- **Morning briefing:** the 8:40 AM ET email starts with the market backdrop, sectors, watchlist,
+  stop-losses and both NZ accounts' trades.
+- **Watchlist:** star stocks on the dashboard (saved in your browser). Email alerts use
+  `data/watchlist.json`, a JSON list of tickers you can edit on GitHub.

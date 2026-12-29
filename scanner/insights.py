@@ -1,8 +1,9 @@
 """History-based extras for the dashboard: backtest events, a paper portfolio and market breadth.
 
 Everything here runs on the prices the scan already downloaded (about 3 years per ticker), so it
-costs no extra requests to Yahoo. The universe is today's index members, so results carry
-survivorship bias (stocks that were delisted along the way are missing); the dashboard says so.
+costs no extra requests to Yahoo. To limit survivorship bias, stocks removed from the S&P 500
+during the period are added back where Yahoo still has their prices (see delisted.py); a stock
+whose prices stop is treated as sold at its last price.
 """
 from __future__ import annotations
 
@@ -204,8 +205,44 @@ def score(model: dict | None, vals: dict) -> dict | None:
     return {"score": int(round(pct)), "expected_vs_spy": round(model["base"] + raw, 1), "parts": parts}
 
 
-def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[str] | None = None) -> tuple[dict, dict]:
-    """Returns (summary for data.json, backtest events for events.json)."""
+def validate_score(events: list[list], fields: list[str], spy: list, kind: int, ref) -> dict | None:
+    """Honest check of the strength score: fit it on the older half of the signals, then score the
+    newer half (which the fit never saw) and see whether high scores actually did better."""
+    F = {f: i for i, f in enumerate(fields)}
+    rk = F[f"r{SCORE_HORIZON}"]
+    usable = [e for e in events if e[F["kind"]] == kind and e[rk] is not None and e[F["di"]] + SCORE_HORIZON < len(spy)
+              and spy[e[F["di"]]] and spy[e[F["di"]] + SCORE_HORIZON]]
+    if len(usable) < 300:
+        return None
+    usable.sort(key=lambda e: e[F["di"]])
+    split = usable[len(usable) // 2][F["di"]]
+    model = train_score([e for e in usable if e[F["di"]] < split], fields, spy, kind)
+    test = [e for e in usable if e[F["di"]] >= split]
+    if not model or len(test) < 100:
+        return None
+    val = lambda e, k: e[F["dollar_vol"]] if k == "dollar_vol" else e[F[k]]
+    scored = []
+    for e in test:
+        raw = _raw(model["adj"], {f["key"]: val(e, f["key"]) for f in FACTORS})[0]
+        pct = np.searchsorted(model["raws"], raw, side="right") / len(model["raws"]) * 100
+        di = e[F["di"]]
+        scored.append((pct, e[rk] - (spy[di + SCORE_HORIZON] / spy[di] - 1) * 100))
+    groups = []
+    for lo, hi, label in ((0, 20, "0–19"), (20, 40, "20–39"), (40, 60, "40–59"), (60, 80, "60–79"), (80, 101, "80–100")):
+        xs = [x for p_, x in scored if lo <= p_ < hi]
+        groups.append({"label": label, "n": len(xs), "avg_vs_spy": _r(np.mean(xs)) if xs else None,
+                       "beat_pct": _r(np.mean([x > 0 for x in xs]) * 100) if xs else None})
+    top, bottom = groups[-1]["avg_vs_spy"], groups[0]["avg_vs_spy"]
+    return {"trained_until": ref[split].date().isoformat(), "tested_signals": len(test),
+            "groups": groups, "spread": _r(top - bottom) if top is not None and bottom is not None else None}
+
+
+def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[str] | None = None,
+          removed: set[str] | None = None) -> tuple[dict, dict]:
+    """Returns (summary for data.json, backtest events for events.json).
+
+    removed: tickers no longer listed today (added back to limit survivorship bias).
+    """
     bench = benchmark(prices)
     if bench is None:
         return {}, {}
@@ -216,6 +253,8 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
     above = np.zeros(len(ref)); golden = np.zeros(len(ref)); counted = np.zeros(len(ref))
     cross_count = np.zeros(len(ref)); death_count = np.zeros(len(ref))
     score_for = score_for or set()
+    removed = removed or set()
+    surv = {"removed_tickers": 0, "removed_events": 0, "removed_trades": 0}
 
     names, events, trades, shorts, current, death_rows = [], [], [], [], {}, []
     for t in tickers:
@@ -226,6 +265,12 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
         if p is None:
             continue
         close, c, diff, slow = p["close"], p["c"], p["diff"], p["slow"]
+        # A stock whose prices stop well before today was delisted or taken over: positions are
+        # closed at its last price instead of being dropped (dropping them hides the losers).
+        dead = close.index[-1] < ref[max(0, len(ref) - 6)]
+        if dead and t not in removed:
+            continue
+        n_trades_before = len(trades) + len(shorts)
 
         # Breadth: is the stock above its 200-day, and is its 50-day above the 200-day?
         s200 = pd.Series(slow, index=close.index)
@@ -241,11 +286,12 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
             di = int(ref_pos.searchsorted(close.index[i], side="right")) - 1
             if di < 0:
                 return None
-            fwd = [_r((c[i + h] / c[i] - 1) * 100) if i + h < len(c) else None for h in HORIZONS]
+            fwd = [_r((c[min(i + h, len(c) - 1)] / c[i] - 1) * 100) if i + h < len(c) or dead else None for h in HORIZONS]
             fx = _factors_at(p, i, bool(spy_up[di]), None)
             row = [len(names), di, kind, _r(c[i], 2), int(p["vol20"][i]), fx["from_high_pct"], int(bool(spy_up[di])), *fwd]
             if exit_info:
                 j, still_open = exit_info
+                still_open = still_open and not dead
                 row += [_r((c[j] / c[i] - 1) * 100), j - i, int(still_open)]
             else:
                 row += [None, None, None]
@@ -255,9 +301,11 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
         def portfolio_trade(i: int, short: bool):
             j, still_open = death_exit(diff, i, PORTFOLIO["max_hold_days"], up=short)
             flipped = diff[j] > 0 if short else diff[j] < 0
+            gone = dead and still_open
+            still_open = still_open and not dead
             return {"ticker": t, "buy_date": close.index[i], "buy": float(c[i]),
                     "sell_date": close.index[j], "sell": float(c[j]), "open": still_open,
-                    "reason": "still held" if still_open else (
+                    "reason": "still held" if still_open else "delisted or removed: closed at last price" if gone else (
                         ("50-day climbed back above 200-day" if short else "50-day fell below 200-day")
                         if flipped else f"{PORTFOLIO['max_hold_days']} days up"),
                     "dollar_vol": float(c[i] * p["vol20"][i]), "close": close}
@@ -288,6 +336,12 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
         if added:
             names.append(t)
             events.extend(added)
+        if t in removed:
+            surv["removed_tickers"] += 1
+            surv["removed_events"] += len(added)
+            surv["removed_trades"] += len(trades) + len(shorts) - n_trades_before
+        if dead:
+            continue
 
         # Today's factor values, for the strength score and the death-cross list.
         last = len(c) - 1
@@ -310,6 +364,9 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
     models = {"crossed": train_score(events, fields, spy_list, 0),
               "approaching": train_score(events, fields, spy_list, 1 + APPROACH_LEVELS.index(config.APPROACH_PCT)
                                          if config.APPROACH_PCT in APPROACH_LEVELS else 0)}
+    validation = {"crossed": validate_score(events, fields, spy_list, 0, ref),
+                  "approaching": validate_score(events, fields, spy_list, 1 + APPROACH_LEVELS.index(config.APPROACH_PCT)
+                                                 if config.APPROACH_PCT in APPROACH_LEVELS else 0, ref)}
     now_breadth = _r(pct_above[-1])
     scores = {}
     for t, vals in current.items():
@@ -333,10 +390,13 @@ def build(prices: dict[str, pd.DataFrame], tickers: list[str], score_for: set[st
         "short_portfolio": simulate(shorts, bench, disp, short=True),
         "factors": FACTORS,
         "score_info": {k: ({"signals": m["n"], "base_vs_spy": round(m["base"], 1)} if m else None) for k, m in models.items()},
+        "score_validation": validation,
+        "survivorship": surv,
+        "costs": {"per_side_pct": config.COST_PCT, "borrow_pct_yr": config.BORROW_PCT_YR},
         "death_rows": sorted(death_rows, key=lambda r: (r["status"] != "crossed", r.get("days_since_cross") or 0, r["gap_pct"])),
     }
     events_payload = {
-        "fields": fields, "horizons": HORIZONS, "approach_levels": APPROACH_LEVELS, "death_kind": KIND_DEATH,
+        "fields": fields, "horizons": HORIZONS, "cost_per_side_pct": config.COST_PCT, "approach_levels": APPROACH_LEVELS, "death_kind": KIND_DEATH,
         "factors": FACTORS,
         "tickers": names, "dates": [d.date().isoformat() for d in ref], "spy": spy_list,
         "events": events,
@@ -371,6 +431,9 @@ def simulate(trades: list[dict], bench: pd.Series, days: pd.DatetimeIndex, short
     position is worth size + profit, so a short that doubles against you is worth nothing.
     """
     P = PORTFOLIO
+    cost = config.COST_PCT / 100
+    borrow_day = config.BORROW_PCT_YR / 100 / 252
+    fees = 0.0
     val = (lambda h, px: max(0.0, h["shares"] * (2 * h["buy"] - px))) if short else (lambda h, px: h["shares"] * px)
     ret = (lambda b, x: (1 - x / b) * 100) if short else (lambda b, x: (x / b - 1) * 100)
     start = days[0]
@@ -390,16 +453,23 @@ def simulate(trades: list[dict], bench: pd.Series, days: pd.DatetimeIndex, short
 
     for d in days:
         dn = d.normalize()
+        if short and held:  # daily fee for borrowing the shares
+            fee = sum(h["cost"] for h in held) * borrow_day
+            cash -= fee
+            fees += fee
         for t in [h for h in held if not h["open"] and h["sell_date"].normalize() <= dn]:
-            cash += val(t, t["sell"])
+            proceeds = val(t, t["sell"])
+            cash += proceeds * (1 - cost)
+            fees += proceeds * cost
             held.remove(t)
             done.append(t)
         equity = cash + sum(val(h, mark(h, d)) for h in held)
         for t in by_day.get(dn, []):
             size = equity * P["position_pct"] / 100
             if cash >= size and not any(h["ticker"] == t["ticker"] for h in held):
-                t = dict(t, shares=size / t["buy"], cost=size)
+                t = dict(t, shares=size * (1 - cost) / t["buy"], cost=size)
                 cash -= size
+                fees += size * cost
                 held.append(t)
         curve.append(cash + sum(val(h, mark(h, d)) for h in held))
 
@@ -407,13 +477,14 @@ def simulate(trades: list[dict], bench: pd.Series, days: pd.DatetimeIndex, short
     b = bench.reindex(days, method="ffill").to_numpy(dtype=float)
     bench_curve = P["start_cash"] * b / b[0] if len(b) and b[0] else np.full(len(days), np.nan)
     peak = np.maximum.accumulate(curve)
-    closed_rets = [ret(t["buy"], t["sell"]) for t in done]
+    net = lambda b, x: ret(b, x) - 2 * config.COST_PCT  # after the cost of opening and closing
+    closed_rets = [net(t["buy"], t["sell"]) for t in done]
 
     def fmt(t, still):
         last = mark(t, days[-1]) if still else t["sell"]
         return {"ticker": t["ticker"], "buy_date": t["buy_date"].date().isoformat(), "buy": _r(t["buy"], 2),
                 "sell_date": None if still else t["sell_date"].date().isoformat(), "sell": _r(last, 2),
-                "ret_pct": _r(ret(t["buy"], last)), "pnl": _r(val(t, last) - t["cost"], 0),
+                "ret_pct": _r(net(t["buy"], last)), "pnl": _r(val(t, last) * (1 - cost) - t["cost"], 0),
                 "reason": "still held" if still else t["reason"]}
 
     return {
@@ -430,6 +501,9 @@ def simulate(trades: list[dict], bench: pd.Series, days: pd.DatetimeIndex, short
         "win_rate_pct": _r(sum(r > 0 for r in closed_rets) / len(closed_rets) * 100) if closed_rets else None,
         "avg_trade_pct": _r(np.mean(closed_rets)) if closed_rets else None,
         "cash": _r(cash, 0),
+        "fees": _r(fees, 0),
+        "cost_per_side_pct": config.COST_PCT,
+        **({"borrow_pct_yr": config.BORROW_PCT_YR} if short else {}),
         "open": [fmt(t, True) for t in sorted(held, key=lambda t: t["buy_date"], reverse=True)],
         "closed": [fmt(t, False) for t in sorted(done, key=lambda t: t["sell_date"], reverse=True)],
     }
