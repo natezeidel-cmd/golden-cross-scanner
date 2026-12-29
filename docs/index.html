@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NZ17 · Golden Cross</title>
+<title>Golden Cross Monitor</title>
 <style>
 :root{
   color-scheme:light;
@@ -130,15 +130,76 @@ h3{font-size:14px;margin:0 0 6px}
 .toggle{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-secondary);cursor:pointer}
 .toggle[aria-pressed=true]{color:var(--text-primary);border-color:var(--c1);background:var(--accent-bg)}
 :root{--series-3:#7c4dce} @media (prefers-color-scheme:dark){:root{--series-3:#a47ef0}}
+
+/* ===== Terminal theme: black, amber, monospace, dense, square ===== */
+:root,:root{color-scheme:dark;
+  --surface-0:#000; --surface-1:#0a0a0a; --border:#2b2b2b; --grid:#1a1a1a;
+  --text-primary:#e8e8e8; --text-secondary:#ff9f1c; --link:#5cc8ff;
+  --series-price:#d0d0d0; --series-1:#ffb000; --series-2:#5cc8ff; --series-3:#c77dff;
+  --good:#22d36b; --good-bg:#062b14; --warn:#ffb000; --warn-bg:#2a1c00; --bad:#ff4d3d; --bad-bg:#2e0b07;
+  --accent-bg:#141414; --c1:#ff9f1c; --c2:#5cc8ff; --c3:#22d36b; --c4:#ff4d3d; --c5:#888; --c6:#ffb000;
+  --serif:inherit; --hero:#000;
+  --mono:"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--surface-0:#000;--surface-1:#0a0a0a;--accent-bg:#141414;--text-secondary:#ff9f1c;--c1:#ff9f1c}}
+body,.viz-root{background:#000;color:var(--text-primary);font:12px/1.4 var(--mono)}
+button,input,select{font-family:var(--mono)!important}
+*{border-radius:0!important;box-shadow:none!important}
+.hero{background:#000;border-bottom:1px solid var(--c1)}
+.hero::before,.hero::after{display:none}
+header{padding:6px 12px;max-width:none;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{font:600 13px var(--mono);letter-spacing:.08em;color:#fff;margin:0}
+h1 .fk{background:var(--c1);color:#000;padding:0 5px;margin-right:8px}
+.hero .sub,.sub{color:#9a9a9a;font-size:11px;letter-spacing:0}
+.sig{position:fixed;right:6px;bottom:4px;font:9px var(--mono);color:#555;letter-spacing:.1em;z-index:5;pointer-events:none}
+main{max-width:none;padding:0 12px 28px}
+.tiles{gap:0;margin:8px 0;border:1px solid var(--border);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{background:#000;border:0;border-right:1px solid var(--border);border-top:0;padding:6px 10px}
+.tile .k{color:var(--c1);font-size:10px;letter-spacing:.06em}
+.tile .v{font:600 20px var(--mono);color:#fff;margin:0}
+.tile .n{color:#8a8a8a;font-size:10px}
+.tabs{gap:0;border-bottom:1px solid var(--c1);margin-top:4px}
+.tab{padding:4px 10px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#bbb;border:0;border-right:1px solid #222;background:#111}
+.tab:hover{color:#fff;background:#1d1d1d}
+.tab[aria-selected=true]{background:var(--c1);color:#000;font-weight:700;border-bottom:0}
+.filters{padding:6px 0;gap:6px}
+.filters input,.filters select,.controls select,.controls input[type=number]{background:#000;border:1px solid #333;color:var(--c1);padding:3px 6px;font-size:11px}
+.filters label,.controls label,.count{color:#9a9a9a;font-size:11px}
+.table-wrap,.data-table{background:#000;border:1px solid var(--border)}
+table{font-size:11.5px}
+th{background:#111;color:var(--c1);font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.04em;padding:4px 8px;border-bottom:1px solid #333}
+th.sorted{color:#fff}
+td{padding:3px 8px;border-bottom:1px solid #151515;color:#ddd}
+tbody tr:nth-child(even){background:#070707}
+tbody tr:hover,tbody tr.sel{background:#1c1606}
+.tag{font-size:10px;padding:0 4px;text-transform:uppercase;letter-spacing:.03em}
+.t-muted{background:#1a1a1a;color:#999}
+.panel{background:#000;border:1px solid var(--border);border-top:1px solid var(--c1);padding:10px 12px}
+.panel h2{font:700 15px var(--mono);color:var(--c1);letter-spacing:.04em}
+.panel h2 small,.panel .meta{color:#8a8a8a;font-size:11px}
+h3{font:700 11px var(--mono);color:var(--c1);text-transform:uppercase;letter-spacing:.06em}
+.fact .k{color:var(--c1);font-size:10px;text-transform:uppercase}
+.fact .v{color:#fff;font-size:12px}
+.range button,.small-btn,.toggle{background:#111;border:1px solid #333;color:#bbb;font-size:10.5px;padding:2px 7px;text-transform:uppercase}
+.range button[aria-pressed=true],.toggle[aria-pressed=true]{background:var(--c1);color:#000;border-color:var(--c1)}
+.tip{background:#000;border:1px solid var(--c1);color:#eee;font-size:11px}
+.note{color:#8a8a8a;font-size:11px}
+.warn-box,.watch-box,.score-box{background:#120d02;border:1px solid #3a2a00;color:#ddd;font-size:11px}
+.news li{border-bottom:1px solid #161616} .news .src{color:#777}
+.badge{background:#1a1a1a;color:var(--c2)}
+.secmap .box{border:1px solid #000;font-size:11px} .secmap .box .big{font:700 16px var(--mono)}
+.chart svg text{font-family:var(--mono)}
+.star{color:#444} .star.on,.star:hover{color:var(--c1)}
+a{color:var(--link)}
+@media (max-width:640px){header{padding:6px 10px} .tile .v{font-size:17px} main{padding:0 8px 28px}}
 </style>
 </head>
 <body>
 <div class="viz-root">
 <div class="hero"><header>
-  <div class="kicker">NZ17 <span class="sep"></span> Market Desk</div>
-  <h1><span class="mono">NZ17</span> <span class="gold">Golden Cross</span></h1>
+  <h1><span class="fk">GC</span>GOLDEN CROSS MONITOR</h1>
   <div class="sub" id="updated">Loading…</div>
 </header></div>
+<div class="sig" aria-hidden="true">NZ17</div>
 <main>
   <div id="warnings"></div>
   <section class="tiles" id="tiles" aria-label="Summary"></section>
@@ -617,8 +678,8 @@ function drawSectors() {
     if (w >= h) { split(list.slice(0, k), x, y, w * f, h); split(list.slice(k), x + w * f, y, w * (1 - f), h); }
     else { split(list.slice(0, k), x, y, w, h * f); split(list.slice(k), x, y + h * f, w, h * (1 - f)); }
   })(items, 0, 0, W, H);
-  const col = v => { if (v == null) return "#6b7280"; const t = Math.max(-1, Math.min(1, v / 10));
-    return t >= 0 ? `color-mix(in srgb, #3f7d5a ${Math.round(35 + t * 65)}%, #8a8f98)` : `color-mix(in srgb, #9b3446 ${Math.round(35 - t * 65)}%, #8a8f98)`; };
+  const col = v => { if (v == null) return "#1a1a1a"; const t = Math.max(-1, Math.min(1, v / 10));
+    return t >= 0 ? `color-mix(in srgb, #00a651 ${Math.round(20 + t * 70)}%, #111)` : `color-mix(in srgb, #e0301e ${Math.round(20 - t * 70)}%, #111)`; };
   el.innerHTML = boxes.map(({s, x, y, w, h}) => `<div class="box" style="left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;background:${col(s.vs_spy_3m)}" title="${esc(s.name)} (${s.ticker}): 3 months ${fmtPct(s.ret_3m, 1)}, ${fmtPct(s.vs_spy_3m, 1)} vs the S&P; 1 month ${fmtPct(s.ret_1m, 1)}">
     <b>${esc(s.name)} ${s.gap_pct > 0 ? "✓" : ""}</b>${w > 70 && h > 50 ? `<span class="big">${fmtPct(s.vs_spy_3m, 1)}</span><br>${s.ticker} · 3m ${fmtPct(s.ret_3m, 1)}` : ""}</div>`).join("");
 }
