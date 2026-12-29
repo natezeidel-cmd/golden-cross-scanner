@@ -9,7 +9,7 @@
    "cost": 10000.0,
    "opened": "2026-12-29",
    "thesis": "Core market exposure so the account isn't left behind if the index recovers. Kept small because SPY is just under its 200-day average and only 34% of stocks are above theirs.",
-   "last_price": 736.27001953125,
+   "last_price": 736.1500244140625,
    "stop": 646.93
   },
   "XLV": {
@@ -25,7 +25,7 @@
    "cost": 9000.0,
    "opened": "2026-12-29",
    "thesis": "Financials are holding above a 200-day average they lead by about 3%, unlike the tech and industrials ETFs. Adds cyclical exposure in a sector whose trend is intact.",
-   "last_price": 55.974998474121094,
+   "last_price": 55.96500015258789,
    "stop": 49.19
   },
   "XLP": {
@@ -33,7 +33,7 @@
    "cost": 8000.0,
    "opened": "2026-12-29",
    "thesis": "Staples' 50-day average is 5% above its 200-day and the sector tends to fall less in weak markets. A defensive holding while breadth is poor.",
-   "last_price": 89.15229797363281,
+   "last_price": 89.21499633789062,
    "stop": 78.42
   },
   "XLE": {
@@ -41,7 +41,7 @@
    "cost": 7000.0,
    "opened": "2026-12-29",
    "thesis": "Energy is in an uptrend (50-day 4.6% above 200-day) and rose 1.1% on a day SPY fell 0.5%. Adds diversification from the rest of the book.",
-   "last_price": 63.145599365234375,
+   "last_price": 63.14500045776367,
    "stop": 55.43
   },
   "NOC": {
@@ -49,7 +49,7 @@
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Defense stock at about 18x earnings, up 15% over roughly three months, about to make a golden cross and still 25% below its high. Sized small ahead of Jan 26 earnings.",
-   "last_price": 583.3900146484375,
+   "last_price": 584.0800170898438,
    "stop": 512.64
   },
   "VZ": {
@@ -65,7 +65,7 @@
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Fresh golden cross at 15x forward earnings, with 13% upside to the average analyst target. Small position in a cyclical name; earnings Feb 2.",
-   "last_price": 315.69500732421875,
+   "last_price": 315.4049987792969,
    "stop": 276.99
   }
  },
@@ -146,8 +146,8 @@
  "history": [
   {
    "date": "2026-12-29",
-   "value": 100082.98,
-   "spy": 736.27001953125
+   "value": 100086.62,
+   "spy": 736.1500244140625
   }
  ],
  "notes": [
