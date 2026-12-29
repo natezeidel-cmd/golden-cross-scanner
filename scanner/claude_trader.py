@@ -71,9 +71,10 @@ def load_data() -> dict:
 
 def load_prices() -> tuple[dict[str, float], str]:
     d = load_data()
-    px = {t: q["price"] for t, q in (d.get("quotes") or {}).items() if q.get("price")}
+    px = {r["ticker"]: r["price"] for r in d.get("rows", []) if r.get("price")}
     px.update({r["ticker"]: r["price"] for r in d.get("death_rows", []) if r.get("price")})
-    px.update({r["ticker"]: r["price"] for r in d.get("rows", []) if r.get("price")})
+    # quotes win: the 30-minute refresh keeps them fresher than the full scan's lists
+    px.update({t: q["price"] for t, q in (d.get("quotes") or {}).items() if q.get("price")})
     return px, d.get("data_date") or date.today().isoformat()
 
 
@@ -265,6 +266,19 @@ def run_stops(px: dict, day: str) -> list[str]:
             save_book(b, kind)
             out += [f"NZ's {'shorts' if kind == 'short' else '$100k'}: {m}" for m in msgs]
     return out
+
+
+def mark_books(px: dict, day: str) -> None:
+    """Record today's value of both accounts (called by every scan and price refresh)."""
+    for kind in ("long", "short"):
+        if not book_path(kind).exists():
+            continue
+        b = load_book(kind)
+        b.setdefault("kind", kind)
+        if not b.get("started"):
+            continue
+        mark(b, px, day)
+        save_book(b, kind)
 
 
 def lesson(b: dict, t: str, text: str) -> str:

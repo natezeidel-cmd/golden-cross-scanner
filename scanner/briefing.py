@@ -51,8 +51,8 @@ def _account(name: str, path: Path, d: dict, since: str) -> str:
         return ""
     b = json.loads(path.read_text())
     short = b.get("kind") == "short"
-    px = {t: q.get("price") for t, q in d.get("quotes", {}).items()}
-    px.update({r["ticker"]: r.get("price") for r in d.get("death_rows", []) + d.get("rows", [])})
+    px = {r["ticker"]: r.get("price") for r in d.get("death_rows", []) + d.get("rows", [])}
+    px.update({t: q.get("price") for t, q in d.get("quotes", {}).items() if q.get("price")})
     exposure = sum(p["shares"] * (px.get(t) or p.get("last_price") or p["cost"] / p["shares"]) for t, p in b["positions"].items())
     total = b["cash"] - exposure if short else b["cash"] + exposure
     ret = (total / b["start_cash"] - 1) * 100

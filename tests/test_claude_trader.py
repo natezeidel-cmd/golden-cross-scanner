@@ -106,3 +106,28 @@ def test_short_stop_above(setup):
     assert ct.load_book("short")["positions"]["DDD"]["stop"] == 55
     setup(DDD=56.0)
     assert ct.run_stops(*ct.load_prices()) and not ct.load_book("short")["positions"]
+
+
+def test_refresh_updates_quotes_stops_and_marks(setup):
+    import pandas as pd
+    from datetime import datetime
+    from scanner import refresh
+    setup(AAA=100.0, SPY=500)
+    ct.main(["buy", "AAA", "10000", "x"])
+    d = json.loads(ct.DATA.read_text())
+    idx = pd.to_datetime(["2026-12-29", "2026-12-30"])
+    closes = {"AAA": pd.Series([100.0, 87.0], idx), "SPY": pd.Series([500.0, 505.0], idx)}
+    stops = refresh.refresh(d, closes, datetime(2026, 12, 30, 11, 5, tzinfo=refresh.ET))
+    assert d["quotes"]["AAA"]["price"] == 87.0 and d["quotes"]["SPY"]["chg_1d_pct"] == 1.0
+    assert len(stops) == 1 and not ct.load_book()["positions"]       # 87 is below the 88 stop
+    assert ct.load_book()["history"][-1]["date"] == "2026-12-30"
+
+
+def test_trader_brief_runs(setup):
+    from scanner import trader_tools
+    setup(AAA=100.0, SPY=500)
+    ct.main(["buy", "AAA", "10000", "x"])
+    rep = trader_tools.brief("long")
+    assert rep["account"]["positions"][0]["ticker"] == "AAA"
+    assert rep["regime"]["label"] in ("risk-on", "neutral", "risk-off", "washed-out")
+    trader_tools._print(rep)

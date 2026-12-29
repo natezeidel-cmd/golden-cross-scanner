@@ -25,7 +25,7 @@ from .universe import _get, _us
 log = logging.getLogger(__name__)
 
 CACHE = Path(__file__).resolve().parent.parent / "data" / "removed.json"
-URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+URL = "https://en.wikipedia.org/wiki/Historical_components_of_the_S%26P_500"
 YEARS = 3
 
 

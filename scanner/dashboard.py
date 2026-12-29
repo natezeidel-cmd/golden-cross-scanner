@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -91,11 +92,45 @@ def _earnings(tk) -> str | None:
     return None
 
 
+_CRUMB_LOCK = threading.Lock()
+
+
+def _reset_crumb(attempt: int) -> None:
+    import time as _t
+    from yfinance import data as _yd
+    with _CRUMB_LOCK:
+        yd = _yd.YfData()
+        yd._crumb = None
+        yd._cookie = None
+        if attempt == 1:  # second failure: try Yahoo's other cookie method
+            try:
+                yd._set_cookie_strategy("csrf" if yd._cookie_strategy == "basic" else "basic")
+            except Exception:  # noqa: BLE001
+                pass
+    _t.sleep(1.5 * (attempt + 1))
+
+
 def _info(tk) -> dict:
     """Sector plus the fundamentals used by the dashboard's filters."""
-    try:
-        info = tk.get_info() or {}
-    except Exception:  # noqa: BLE001
+    info = {}
+    for attempt in range(3):
+        try:
+            info = tk.get_info() or {}
+            break
+        except Exception as e:  # noqa: BLE001
+            # Yahoo sometimes rejects the session's "crumb" (HTTP 401 Invalid Crumb): get a new one and retry
+            if "rumb" in str(e) or "401" in str(e):
+                _reset_crumb(attempt)
+                continue
+            break
+    if not info.get("marketCap"):
+        try:  # fast_info uses a different Yahoo endpoint that doesn't need the crumb
+            fi = tk.fast_info
+            info.setdefault("marketCap", fi.get("marketCap") or fi.get("market_cap"))
+            info.setdefault("regularMarketPrice", fi.get("lastPrice") or fi.get("last_price"))
+        except Exception:  # noqa: BLE001
+            pass
+    if not info:
         return {}
     price = info.get("currentPrice") or info.get("regularMarketPrice")
     rate = info.get("dividendRate") or info.get("trailingAnnualDividendRate")
@@ -467,6 +502,7 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
     try:
         last = {t: float(df["Close"].dropna().iloc[-1]) for t, df in prices.items() if len(df["Close"].dropna())}
         stops = claude_trader.run_stops(last, run_date)
+        claude_trader.mark_books(last, run_date)
         for m in stops:
             log.info("stop: %s", m)
     except Exception:  # noqa: BLE001

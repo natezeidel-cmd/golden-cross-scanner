@@ -1,0 +1,55 @@
+name: Price refresh
+
+# Every 30 minutes on weekdays: fresh prices for the NZ accounts' holdings, the index/sector ETFs
+# and the watchlist; stop-loss check; account values; republish the dashboard. Times are UTC and
+# cover both summer and winter; scanner/refresh.py only does anything while the NY market is open.
+on:
+  schedule:
+    - cron: "5,35 13-20 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: price-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Refresh prices
+        id: r
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: python -m scanner.refresh
+      - name: Save
+        if: steps.r.outputs.updated == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898237+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.json $(ls docs/claude_portfolio.json docs/claude_short_portfolio.json 2>/dev/null)
+          git diff --cached --quiet || (git commit -m "Refresh prices" && git pull --rebase -X theirs && git push) || true
+      - name: Package dashboard
+        if: steps.r.outputs.updated == '1'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Publish dashboard
+        if: steps.r.outputs.updated == '1'
+        continue-on-error: true
+        id: deploy
+        uses: actions/deploy-pages@v4

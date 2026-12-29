@@ -104,3 +104,15 @@ One-time setup: repo **Settings > Pages > Build and deployment > Source: GitHub 
   stop-losses and both NZ accounts' trades.
 - **Watchlist:** star stocks on the dashboard (saved in your browser). Email alerts use
   `data/watchlist.json`, a JSON list of tickers you can edit on GitHub.
+
+### Live prices and the trading desk
+
+- **Price refresh** (`.github/workflows/refresh.yml`, `scanner/refresh.py`): every 30 minutes while
+  the market is open, fresh prices for both NZ accounts' holdings, the index and sector ETFs and the
+  watchlist; stop-loss check; account values; dashboard republished.
+- **Trading playbook** (`TRADING_PLAYBOOK.md`): the rules both NZ traders follow: regime-based
+  exposure, volatility-based position sizing, risk limits, long and short selection, position
+  management, biases, the pre-trade check and the journal.
+- **Desk brief** (`python -m scanner.trader_tools brief --book long|short`): the numbers the traders
+  read before each session: regime, account risk ("heat"), sector weights, and each candidate's
+  volatility, suggested stop and size, earnings timing and historical base rate.

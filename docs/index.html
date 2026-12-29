@@ -702,8 +702,8 @@ function renderClaude(kind) {
       .catch(() => { CPB[kind] = {positions: {}, trades: [], history: [], notes: [], cash: 100000, start_cash: 100000}; if (tab === myTab) renderClaude(kind); }); }
     return;
   }
-  const px = {...Object.fromEntries(Object.entries(D.quotes || {}).map(([t, q]) => [t, q.price])),
-              ...Object.fromEntries((D.death_rows || []).map(r => [r.ticker, r.price])), ...Object.fromEntries(D.rows.map(r => [r.ticker, r.price]))};
+  const px = {...Object.fromEntries(D.rows.map(r => [r.ticker, r.price])), ...Object.fromEntries((D.death_rows || []).map(r => [r.ticker, r.price])),
+              ...Object.fromEntries(Object.entries(D.quotes || {}).filter(([, q]) => q.price).map(([t, q]) => [t, q.price]))};
   const pos = Object.entries(CP.positions).map(([t, p]) => { const price = px[t] ?? p.last_price ?? p.cost / p.shares, value = p.shares * price, pnl = short ? p.cost - value : value - p.cost;
     return {t, ...p, price, value, pnl, ret: pnl / p.cost * 100}; }).sort((a, b) => b.value - a.value);
   const exposure = pos.reduce((a, p) => a + p.value, 0);
@@ -718,7 +718,7 @@ function renderClaude(kind) {
     <h2>NZ's ${short ? "$100k short account" : "$100k paper account"}</h2>
     <div class="meta">${short
       ? "A separate $100k account, kept apart from the long one. An AI trader sells short stocks from the death-cross list with its own judgement each weekday after the pre-close scan, and explains each trade. A short makes money when the price falls. No position over 20%, and total shorts never exceed the account's value (no leverage). Trades fill at the scan's price."
-      : "An AI trader picks the trades with its own judgement each weekday after the pre-close scan, using the scan's data, and explains each one. Long only, no leverage, no position over 20%. Trades fill at the scan's price."} Simulated money; not investment advice.${CP.started ? ` Started ${fmtDate(CP.started)} ${CP.started.slice(0, 4)}.` : " The first trades haven't been made yet."}</div>
+      : "An AI trader picks the trades with its own judgement each weekday after the pre-close scan, using the scan's data, and explains each one. Long only, no leverage, no position over 20%. Trades fill at the scan's price."} Simulated money; not investment advice. <b>Prices as of ${esc(D.quotes_time || D.generated)}</b> (refreshed every 30 minutes while the market is open).${CP.started ? ` Started ${fmtDate(CP.started)} ${CP.started.slice(0, 4)}.` : " The first trades haven't been made yet."}</div>
     <div class="hr-grid">
       ${tile("Account value", fmtMoney(total), `started at ${fmtMoney(CP.start_cash)}`)}
       ${tile("Return", `<span class="${cls(ret)}">${fmtPct(ret, 2)}</span>`)}
@@ -921,7 +921,7 @@ function drawChart(r) {
 }
 
 function init() {
-  $("#updated").textContent = `Updated ${D.generated} · prices as of ${fmtDate(D.data_date)} · ${D.stats.scanned.toLocaleString()} tickers scanned · ${D.settings.fast}-day vs ${D.settings.slow}-day SMA`;
+  $("#updated").textContent = `Updated ${D.generated} · prices as of ${fmtDate(D.data_date)} · ${D.stats.scanned.toLocaleString()} tickers scanned · ${D.settings.fast}-day vs ${D.settings.slow}-day SMA${D.quotes_time ? ` · account prices refreshed ${D.quotes_time}` : ""}`;
   $("#warnings").innerHTML = (D.warnings || []).map(w => `<div class="warn-box">⚠ ${esc(w)}</div>`).join("");
   const idxs = new Set(), secs = new Set();
   D.rows.forEach(r => { (r.indexes || "").split(", ").forEach(i => i && idxs.add(i)); r.sector && secs.add(r.sector); });
