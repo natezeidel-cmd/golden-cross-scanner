@@ -10,7 +10,7 @@
    "cost": 7000.0,
    "opened": "2026-12-29",
    "thesis": "Fresh death cross only 5% below its high with volume 1.6x normal: not washed out, so there's room to fall. Historically death crosses near highs kept lagging the S&P.",
-   "last_price": 458.30999755859375,
+   "last_price": 458.08,
    "stop": 526.99
   },
   "JCI": {
@@ -18,7 +18,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up.",
-   "last_price": 141.57000732421875,
+   "last_price": 141.47,
    "stop": 162.64
   },
   "STT": {
@@ -26,7 +26,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross 4 days ago with the gap still widening. Custody banks are rolling over; small size and I'll cover before mid-January earnings.",
-   "last_price": 157.44000244140625,
+   "last_price": 157.45,
    "stop": 181.26
   },
   "NWSA": {
@@ -34,7 +34,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names.",
-   "last_price": 26.545000076293945,
+   "last_price": 26.57,
    "stop": 30.56
   },
   "UNH": {
@@ -42,7 +42,7 @@
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed yesterday; still in a downtrend 23% off its high. Smallest size because it's further off its high and healthcare could rebound.",
-   "last_price": 354.2099914550781,
+   "last_price": 354.12,
    "stop": 407.36
   }
  },
@@ -96,8 +96,8 @@
  "history": [
   {
    "date": "2026-12-29",
-   "value": 100005.92,
-   "spy": 736.3099975585938
+   "value": 100008.92,
+   "spy": 736.14
   }
  ],
  "notes": [
