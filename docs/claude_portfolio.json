@@ -2,71 +2,71 @@
  "start_cash": 100000.0,
  "started": "2026-12-29",
  "spy_start": 735.15,
- "cash": 37000.0,
+ "cash": 41012.437546,
  "positions": {
   "SPY": {
    "shares": 13.602666122560022,
    "cost": 10000.0,
    "opened": "2026-12-29",
    "thesis": "Core market exposure so the account isn't left behind if the index recovers. Kept small because SPY is just under its 200-day average and only 34% of stocks are above theirs.",
-   "last_price": 736.1500244140625,
-   "stop": 646.93
+   "last_price": 736.15,
+   "stop": 681.0
   },
   "XLV": {
-   "shares": 77.10100231303007,
-   "cost": 14000.0,
+   "shares": 55.001002313030064,
+   "cost": 9987.082,
    "opened": "2026-12-29",
    "thesis": "Strongest sector trend on the board: healthcare's 50-day average is 11% above its 200-day, and the sector is defensive. Largest position; sell if it breaks its 200-day.",
-   "last_price": 181.73500061035156,
-   "stop": 159.79
+   "last_price": 181.74,
+   "stop": 168.5
   },
   "XLF": {
    "shares": 161.00178890876566,
    "cost": 9000.0,
    "opened": "2026-12-29",
    "thesis": "Financials are holding above a 200-day average they lead by about 3%, unlike the tech and industrials ETFs. Adds cyclical exposure in a sector whose trend is intact.",
-   "last_price": 55.96500015258789,
-   "stop": 49.19
+   "last_price": 55.97,
+   "stop": 51.9
   },
   "XLP": {
    "shares": 89.77668050723824,
    "cost": 8000.0,
    "opened": "2026-12-29",
    "thesis": "Staples' 50-day average is 5% above its 200-day and the sector tends to fall less in weak markets. A defensive holding while breadth is poor.",
-   "last_price": 89.21499633789062,
-   "stop": 78.42
+   "last_price": 89.21,
+   "stop": 82.9
   },
   "XLE": {
    "shares": 111.12875059533259,
    "cost": 7000.0,
    "opened": "2026-12-29",
    "thesis": "Energy is in an uptrend (50-day 4.6% above 200-day) and rose 1.1% on a day SPY fell 0.5%. Adds diversification from the rest of the book.",
-   "last_price": 63.14500045776367,
-   "stop": 55.43
+   "last_price": 63.15,
+   "stop": 56.5
   },
   "NOC": {
    "shares": 8.583101589590415,
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Defense stock at about 18x earnings, up 15% over roughly three months, about to make a golden cross and still 25% below its high. Sized small ahead of Jan 26 earnings.",
-   "last_price": 584.0800170898438,
-   "stop": 512.64
+   "last_price": 584.08,
+   "stop": 540.0
   },
   "VZ": {
    "shares": 97.06853038245,
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Under 10x forward earnings with a 5.5% dividend yield, near its high and about to make a golden cross. Kept small as it is up 8% in a month and reports Jan 28.",
-   "last_price": 51.51499938964844,
-   "stop": 45.33
+   "last_price": 51.51,
+   "stop": 46.2
   },
   "FDX": {
    "shares": 15.88511882068878,
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Fresh golden cross at 15x forward earnings, with 13% upside to the average analyst target. Small position in a cyclical name; earnings Feb 2.",
-   "last_price": 315.4049987792969,
-   "stop": 276.99
+   "last_price": 315.4,
+   "stop": 288.0
   }
  },
  "trades": [
@@ -141,20 +141,38 @@
    "price": 314.76,
    "value": 5000.0,
    "reason": "Fresh golden cross at 15x forward earnings, with 13% upside to the average analyst target. Small position in a cyclical name; earnings Feb 2."
+  },
+  {
+   "date": "2026-12-29",
+   "ticker": "XLV",
+   "side": "SELL",
+   "shares": 22.1,
+   "price": 181.74,
+   "value": 4016.45,
+   "fee": 4.02,
+   "pnl": -4.49,
+   "ret_pct": -0.11,
+   "opened": "2026-12-29",
+   "held_days": 0,
+   "spy_ret_pct": null,
+   "stopped": false,
+   "reason": "Rule trim, not a change of view: XLV was 14% of the account against the playbook's 10% cap at entry, and the book was 63% invested against a 60% ceiling in a washed-out market. Cutting to 10% fixes both with one trade. The rest stays: the 50-day is 11% above the 200-day and healthcare leads the S&P by 10 points over 3 months. Exit below the new stop at 168.50 or if the 200-day breaks.",
+   "lesson": "Sizing error, not a stock call: I sized the first-day position by conviction (14%, risking 1.7% to a flat 12% stop) instead of from the stop. The trim came the same day at almost the entry price, so the result is just costs and says nothing about the thesis. Next time work out size from the stop and the 10% cap before buying."
   }
  ],
  "history": [
   {
    "date": "2026-12-29",
-   "value": 100086.62,
-   "spy": 736.1500244140625
+   "value": 100083.34,
+   "spy": 736.15
   }
  ],
  "notes": [
   {
    "date": "2026-12-29",
-   "text": "First day: about 63% invested and 37% in cash, because SPY is just below its 200-day average, only 34% of stocks are above theirs, and following every golden cross lost 9.5% over two years while SPY gained 21.8%. I'm favouring sectors still in uptrends (healthcare, financials, staples, energy) plus three small, reasonably priced single stocks. I'll add if SPY reclaims its 200-day and breadth improves, and cut holdings that break their own 200-day."
+   "text": "Second look on day one, now against the playbook: the market is washed-out (S&P just under its 200-day, 34% of stocks above theirs and falling), so I trimmed healthcare from 14% to 10%, taking the book to about 59% invested, inside the 30-60% range. I replaced the flat 12% stops with tighter ones, most of them just under each holding's December low, so no position risks more than about 0.75% of the account. No new buys: the book is at the top of its range, and none of the listed setups has beaten the S&P more than 42% of the time. I'd add if the S&P reclaims its 200-day (about 738) with breadth rising, and cut toward 40% if it rolls over and breadth keeps falling."
   }
  ],
- "kind": "long"
+ "kind": "long",
+ "fees": 4.02
 }
