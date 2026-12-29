@@ -1,0 +1,1957 @@
+[
+{
+"ticker": "ARE",
+"name": "Alexandria Real Estate Equities",
+"date": "2026-12-21"
+},
+{
+"ticker": "MOS",
+"name": "Mosaic",
+"date": "2026-12-21"
+},
+{
+"ticker": "TECH",
+"name": "Bio-Techne",
+"date": "2026-12-04"
+},
+{
+"ticker": "AES",
+"name": "AES Corporation",
+"date": "2026-12-02"
+},
+{
+"ticker": "KVUE",
+"name": "Kenvue",
+"date": "2026-10-30"
+},
+{
+"ticker": "WBD",
+"name": "Warner Bros. Discovery",
+"date": "2026-10-06"
+},
+{
+"ticker": "CTVA",
+"name": "Corteva",
+"date": "2026-10-06"
+},
+{
+"ticker": "TAP",
+"name": "Molson Coors",
+"date": "2026-09-21"
+},
+{
+"ticker": "TTD",
+"name": "The Trade Desk",
+"date": "2026-09-21"
+},
+{
+"ticker": "BLDR",
+"name": "Builders FirstSource",
+"date": "2026-09-21"
+},
+{
+"ticker": "AVB",
+"name": "AvalonBay Communities",
+"date": "2026-08-18"
+},
+{
+"ticker": "EA",
+"name": "Electronic Arts",
+"date": "2026-08-05"
+},
+{
+"ticker": "CAG",
+"name": "Conagra Brands",
+"date": "2026-06-30"
+},
+{
+"ticker": "POOL",
+"name": "Pool Corporation",
+"date": "2026-06-22"
+},
+{
+"ticker": "CPB",
+"name": "Campbell's",
+"date": "2026-06-22"
+},
+{
+"ticker": "EPAM",
+"name": "EPAM Systems",
+"date": "2026-06-02"
+},
+{
+"ticker": "CTRA",
+"name": "Coterra Energy",
+"date": "2026-05-07"
+},
+{
+"ticker": "HOLX",
+"name": "Hologic",
+"date": "2026-04-09"
+},
+{
+"ticker": "MTCH",
+"name": "Match Group",
+"date": "2026-03-23"
+},
+{
+"ticker": "MOH",
+"name": "Molina Healthcare",
+"date": "2026-03-23"
+},
+{
+"ticker": "LW",
+"name": "Lamb Weston",
+"date": "2026-03-23"
+},
+{
+"ticker": "PAYC",
+"name": "Paycom",
+"date": "2026-03-23"
+},
+{
+"ticker": "DAY",
+"name": "Dayforce",
+"date": "2026-02-09"
+},
+{
+"ticker": "LKQ",
+"name": "LKQ Corporation",
+"date": "2025-12-22"
+},
+{
+"ticker": "SOLS",
+"name": "Solstice Advanced Materials",
+"date": "2025-12-22"
+},
+{
+"ticker": "MHK",
+"name": "Mohawk Industries",
+"date": "2025-12-22"
+},
+{
+"ticker": "K",
+"name": "Kellanova",
+"date": "2025-12-11"
+},
+{
+"ticker": "IPG",
+"name": "Interpublic Group",
+"date": "2025-11-28"
+},
+{
+"ticker": "EMN",
+"name": "Eastman Chemical Co.",
+"date": "2025-11-04"
+},
+{
+"ticker": "KMX",
+"name": "CarMax",
+"date": "2025-10-31"
+},
+{
+"ticker": "ENPH",
+"name": "Enphase Energy",
+"date": "2025-09-22"
+},
+{
+"ticker": "CZR",
+"name": "Caesars Entertainment",
+"date": "2025-09-22"
+},
+{
+"ticker": "MKTX",
+"name": "MarketAxess",
+"date": "2025-09-22"
+},
+{
+"ticker": "WBA",
+"name": "Walgreens Boots Alliance",
+"date": "2025-08-28"
+},
+{
+"ticker": "HES",
+"name": "Hess Corporation",
+"date": "2025-07-23"
+},
+{
+"ticker": "ANSS",
+"name": "Ansys",
+"date": "2025-07-18"
+},
+{
+"ticker": "JNPR",
+"name": "Juniper Networks",
+"date": "2025-07-09"
+},
+{
+"ticker": "DFS",
+"name": "Discover Financial",
+"date": "2025-05-19"
+},
+{
+"ticker": "BWA",
+"name": "BorgWarner",
+"date": "2025-03-24"
+},
+{
+"ticker": "TFX",
+"name": "Teleflex",
+"date": "2025-03-24"
+},
+{
+"ticker": "CE",
+"name": "Celanese",
+"date": "2025-03-24"
+},
+{
+"ticker": "FMC",
+"name": "FMC Corporation",
+"date": "2025-03-24"
+},
+{
+"ticker": "QRVO",
+"name": "Qorvo",
+"date": "2024-12-23"
+},
+{
+"ticker": "AMTM",
+"name": "Amentum",
+"date": "2024-12-23"
+},
+{
+"ticker": "CTLT",
+"name": "Catalent",
+"date": "2024-12-23"
+},
+{
+"ticker": "MRO",
+"name": "Marathon Oil",
+"date": "2024-11-26"
+},
+{
+"ticker": "BBWI",
+"name": "Bath & Body Works, Inc.",
+"date": "2024-10-01"
+},
+{
+"ticker": "AAL",
+"name": "American Airlines Group",
+"date": "2024-09-23"
+},
+{
+"ticker": "ETSY",
+"name": "Etsy",
+"date": "2024-09-23"
+},
+{
+"ticker": "BIO",
+"name": "Bio-Rad Laboratories",
+"date": "2024-09-23"
+},
+{
+"ticker": "RHI",
+"name": "Robert Half",
+"date": "2024-06-24"
+},
+{
+"ticker": "CMA",
+"name": "Comerica",
+"date": "2024-06-24"
+},
+{
+"ticker": "ILMN",
+"name": "Illumina, Inc.",
+"date": "2024-06-24"
+},
+{
+"ticker": "PXD",
+"name": "Pioneer Natural Resources",
+"date": "2024-05-08"
+},
+{
+"ticker": "XRAY",
+"name": "Dentsply Sirona",
+"date": "2024-04-03"
+},
+{
+"ticker": "VFC",
+"name": "VF Corporation",
+"date": "2024-04-03"
+},
+{
+"ticker": "WHR",
+"name": "Whirlpool Corporation",
+"date": "2024-03-18"
+},
+{
+"ticker": "ZION",
+"name": "Zions Bancorporation",
+"date": "2024-03-18"
+},
+{
+"ticker": "SEE",
+"name": "Sealed Air",
+"date": "2023-12-18"
+},
+{
+"ticker": "ALK",
+"name": "Alaska Air Group",
+"date": "2023-12-18"
+},
+{
+"ticker": "SEDG",
+"name": "SolarEdge",
+"date": "2023-12-18"
+},
+{
+"ticker": "OGN",
+"name": "Organon & Co.",
+"date": "2023-10-18"
+},
+{
+"ticker": "ATVI",
+"name": "Activision Blizzard",
+"date": "2023-10-18"
+},
+{
+"ticker": "DXC",
+"name": "DXC Technology",
+"date": "2023-10-03"
+},
+{
+"ticker": "LNC",
+"name": "Lincoln National Corporation",
+"date": "2023-09-18"
+},
+{
+"ticker": "NWL",
+"name": "Newell Brands",
+"date": "2023-09-18"
+},
+{
+"ticker": "AAP",
+"name": "Advance Auto Parts",
+"date": "2023-08-25"
+},
+{
+"ticker": "DISH",
+"name": "Dish Network",
+"date": "2023-06-20"
+},
+{
+"ticker": "FRC",
+"name": "First Republic Bank",
+"date": "2023-05-04"
+},
+{
+"ticker": "LUMN",
+"name": "Lumen Technologies",
+"date": "2023-03-20"
+},
+{
+"ticker": "SBNY",
+"name": "Signature Bank",
+"date": "2023-03-15"
+},
+{
+"ticker": "SIVB",
+"name": "SVB Financial Group",
+"date": "2023-03-15"
+},
+{
+"ticker": "VNO",
+"name": "Vornado Realty Trust",
+"date": "2023-01-05"
+},
+{
+"ticker": "ABMD",
+"name": "Abiomed",
+"date": "2022-12-22"
+},
+{
+"ticker": "FBHS",
+"name": "Fortune Brands Home & Security",
+"date": "2022-12-19"
+},
+{
+"ticker": "MBC",
+"name": "MasterBrand",
+"date": "2022-12-19"
+},
+{
+"ticker": "TWTR",
+"name": "Twitter",
+"date": "2022-11-01"
+},
+{
+"ticker": "NLSN",
+"name": "Nielsen Holdings",
+"date": "2022-10-12"
+},
+{
+"ticker": "CTXS",
+"name": "Citrix Systems",
+"date": "2022-10-03"
+},
+{
+"ticker": "DRE",
+"name": "Duke Realty",
+"date": "2022-10-03"
+},
+{
+"ticker": "PVH",
+"name": "PVH",
+"date": "2022-09-19"
+},
+{
+"ticker": "PENN",
+"name": "Penn Entertainment",
+"date": "2022-09-19"
+},
+{
+"ticker": "UA",
+"name": "Under Armour (Class C)",
+"date": "2022-06-21"
+},
+{
+"ticker": "UAA",
+"name": "Under Armour (Class A)",
+"date": "2022-06-21"
+},
+{
+"ticker": "IPGP",
+"name": "IPG Photonics",
+"date": "2022-06-21"
+},
+{
+"ticker": "CERN",
+"name": "Cerner",
+"date": "2022-06-08"
+},
+{
+"ticker": "DISCA",
+"name": "Discovery, Inc.",
+"date": "2022-04-11"
+},
+{
+"ticker": "DISCK",
+"name": "Discovery, Inc.",
+"date": "2022-04-11"
+},
+{
+"ticker": "PBCT",
+"name": "People's United Financial",
+"date": "2022-04-04"
+},
+{
+"ticker": "INFO",
+"name": "IHS Markit",
+"date": "2022-03-02"
+},
+{
+"ticker": "XLNX",
+"name": "Xilinx",
+"date": "2022-02-15"
+},
+{
+"ticker": "GPS",
+"name": "Gap",
+"date": "2022-02-03"
+},
+{
+"ticker": "WLTW",
+"name": "Willis Towers Watson",
+"date": "2022-01-10"
+},
+{
+"ticker": "LEG",
+"name": "Leggett & Platt",
+"date": "2021-12-20"
+},
+{
+"ticker": "HBI",
+"name": "Hanesbrands",
+"date": "2021-12-20"
+},
+{
+"ticker": "WU",
+"name": "Western Union",
+"date": "2021-12-20"
+},
+{
+"ticker": "KSU",
+"name": "Kansas City Southern",
+"date": "2021-12-14"
+},
+{
+"ticker": "PRGO",
+"name": "Perrigo",
+"date": "2021-09-20"
+},
+{
+"ticker": "UNM",
+"name": "Unum",
+"date": "2021-09-20"
+},
+{
+"ticker": "NOV",
+"name": "Nov",
+"date": "2021-09-20"
+},
+{
+"ticker": "MXIM",
+"name": "Maxim Integrated",
+"date": "2021-08-30"
+},
+{
+"ticker": "ALXN",
+"name": "Alexion Pharmaceuticals",
+"date": "2021-07-21"
+},
+{
+"ticker": "HFC",
+"name": "HollyFrontier",
+"date": "2021-06-04"
+},
+{
+"ticker": "FLIR",
+"name": "FLIR Systems",
+"date": "2021-05-14"
+},
+{
+"ticker": "VAR",
+"name": "Varian Medical Systems",
+"date": "2021-04-20"
+},
+{
+"ticker": "FLS",
+"name": "Flowserve",
+"date": "2021-03-22"
+},
+{
+"ticker": "SLG",
+"name": "SL Green Realty",
+"date": "2021-03-22"
+},
+{
+"ticker": "XRX",
+"name": "Xerox",
+"date": "2021-03-22"
+},
+{
+"ticker": "VNT",
+"name": "Vontier",
+"date": "2021-03-22"
+},
+{
+"ticker": "FTI",
+"name": "TechnipFMC",
+"date": "2021-02-12"
+},
+{
+"ticker": "CXO",
+"name": "Concho Resources",
+"date": "2021-01-21"
+},
+{
+"ticker": "TIF",
+"name": "Tiffany & Co",
+"date": "2021-01-07"
+},
+{
+"ticker": "AIV",
+"name": "Aimco",
+"date": "2020-12-21"
+},
+{
+"ticker": "NBL",
+"name": "Noble Energy",
+"date": "2020-10-12"
+},
+{
+"ticker": "ETFC",
+"name": "E-Trade",
+"date": "2020-10-07"
+},
+{
+"ticker": "HRB",
+"name": "H&R Block",
+"date": "2020-09-21"
+},
+{
+"ticker": "COTY",
+"name": "Coty",
+"date": "2020-09-21"
+},
+{
+"ticker": "KSS",
+"name": "Kohl's",
+"date": "2020-09-21"
+},
+{
+"ticker": "ADS",
+"name": "Alliance Data Systems",
+"date": "2020-06-22"
+},
+{
+"ticker": "HOG",
+"name": "Harley-Davidson",
+"date": "2020-06-22"
+},
+{
+"ticker": "JWN",
+"name": "Nordstrom",
+"date": "2020-06-22"
+},
+{
+"ticker": "HP",
+"name": "Helmerich & Payne",
+"date": "2020-05-22"
+},
+{
+"ticker": "CPRI",
+"name": "Capri Holdings",
+"date": "2020-05-12"
+},
+{
+"ticker": "AGN",
+"name": "Allergan",
+"date": "2020-05-12"
+},
+{
+"ticker": "M",
+"name": "Macy's",
+"date": "2020-04-06"
+},
+{
+"ticker": "RTN",
+"name": "Raytheon Company",
+"date": "2020-04-06"
+},
+{
+"ticker": "ARNC",
+"name": "Arconic",
+"date": "2020-04-01"
+},
+{
+"ticker": "XEC",
+"name": "Cimarex Energy",
+"date": "2020-03-03"
+},
+{
+"ticker": "WCG",
+"name": "WellCare",
+"date": "2020-01-28"
+},
+{
+"ticker": "AMG",
+"name": "Affiliated Managers Group",
+"date": "2019-12-23"
+},
+{
+"ticker": "TRIP",
+"name": "TripAdvisor",
+"date": "2019-12-23"
+},
+{
+"ticker": "MAC",
+"name": "Macerich",
+"date": "2019-12-23"
+},
+{
+"ticker": "STI",
+"name": "SunTrust Banks",
+"date": "2019-12-09"
+},
+{
+"ticker": "VIAB",
+"name": "Viacom",
+"date": "2019-12-05"
+},
+{
+"ticker": "CELG",
+"name": "Celgene",
+"date": "2019-11-21"
+},
+{
+"ticker": "NKTR",
+"name": "Nektar Therapeutics",
+"date": "2019-10-03"
+},
+{
+"ticker": "JEF",
+"name": "Jefferies Financial Group",
+"date": "2019-09-26"
+},
+{
+"ticker": "TSS",
+"name": "TSYS",
+"date": "2019-09-23"
+},
+{
+"ticker": "APC",
+"name": "Anadarko Petroleum",
+"date": "2019-08-09"
+},
+{
+"ticker": "FL",
+"name": "Foot Locker",
+"date": "2019-08-09"
+},
+{
+"ticker": "RHT",
+"name": "Red Hat",
+"date": "2019-07-15"
+},
+{
+"ticker": "LLL",
+"name": "L3 Technologies",
+"date": "2019-07-01"
+},
+{
+"ticker": "BMS",
+"name": "Bemis",
+"date": "2019-06-11"
+},
+{
+"ticker": "MAT",
+"name": "Mattel",
+"date": "2019-06-07"
+},
+{
+"ticker": "DWDP",
+"name": "DuPont",
+"date": "2019-06-03"
+},
+{
+"ticker": "FLR",
+"name": "Fluor Corporation",
+"date": "2019-06-03"
+},
+{
+"ticker": "BHF",
+"name": "Brighthouse Financial",
+"date": "2019-04-02"
+},
+{
+"ticker": "TFCFA",
+"name": "21st Century Fox",
+"date": "2019-03-20"
+},
+{
+"ticker": "TFCF",
+"name": "21st Century Fox",
+"date": "2019-03-20"
+},
+{
+"ticker": "GT",
+"name": "The Goodyear Tire & Rubber Company",
+"date": "2019-02-27"
+},
+{
+"ticker": "NFX",
+"name": "Newfield Exploration",
+"date": "2019-02-15"
+},
+{
+"ticker": "PCG",
+"name": "Pacific Gas & Electric Company",
+"date": "2019-01-18"
+},
+{
+"ticker": "SCG",
+"name": "SCANA",
+"date": "2019-01-02"
+},
+{
+"ticker": "ESRX",
+"name": "Express Scripts",
+"date": "2018-12-24"
+},
+{
+"ticker": "COL",
+"name": "Rockwell Collins",
+"date": "2018-12-03"
+},
+{
+"ticker": "AET",
+"name": "Aetna",
+"date": "2018-12-03"
+},
+{
+"ticker": "SRCL",
+"name": "Stericycle",
+"date": "2018-12-03"
+},
+{
+"ticker": "EQT",
+"name": "EQT Corporation",
+"date": "2018-11-13"
+},
+{
+"ticker": "CA",
+"name": "CA Technologies",
+"date": "2018-11-06"
+},
+{
+"ticker": "EVHC",
+"name": "Envision Healthcare",
+"date": "2018-10-11"
+},
+{
+"ticker": "ANDV",
+"name": "Andeavor",
+"date": "2018-10-01"
+},
+{
+"ticker": "XL",
+"name": "XL Group",
+"date": "2018-09-14"
+},
+{
+"ticker": "GGP",
+"name": "GGP Inc.",
+"date": "2018-08-28"
+},
+{
+"ticker": "DPS",
+"name": "Dr Pepper Snapple Group",
+"date": "2018-07-02"
+},
+{
+"ticker": "TWX",
+"name": "Time Warner",
+"date": "2018-06-20"
+},
+{
+"ticker": "RRC",
+"name": "Range Resources",
+"date": "2018-06-18"
+},
+{
+"ticker": "AYI",
+"name": "Acuity Brands",
+"date": "2018-06-18"
+},
+{
+"ticker": "MON",
+"name": "Monsanto",
+"date": "2018-06-07"
+},
+{
+"ticker": "NAVI",
+"name": "Navient",
+"date": "2018-06-05"
+},
+{
+"ticker": "WYN",
+"name": "Wyndham Worldwide",
+"date": "2018-05-31"
+},
+{
+"ticker": "CSRA",
+"name": "CSRA",
+"date": "2018-04-04"
+},
+{
+"ticker": "SIG",
+"name": "Signet Jewelers",
+"date": "2018-03-19"
+},
+{
+"ticker": "PDCO",
+"name": "Patterson Companies",
+"date": "2018-03-19"
+},
+{
+"ticker": "CHK",
+"name": "Chesapeake Energy",
+"date": "2018-03-19"
+},
+{
+"ticker": "SNI",
+"name": "Scripps Networks Interactive",
+"date": "2018-03-07"
+},
+{
+"ticker": "BCR",
+"name": "CR Bard",
+"date": "2018-01-03"
+},
+{
+"ticker": "Q",
+"name": "QuintilesIMS",
+"date": "2017-11-15"
+},
+{
+"ticker": "LVLT",
+"name": "Level 3 Communications",
+"date": "2017-10-13"
+},
+{
+"ticker": "SPLS",
+"name": "Staples",
+"date": "2017-09-18"
+},
+{
+"ticker": "DOW",
+"name": "Dow Chemical Company",
+"date": "2017-09-01"
+},
+{
+"ticker": "DD",
+"name": "DuPont",
+"date": "2017-09-01"
+},
+{
+"ticker": "WFM",
+"name": "Whole Foods Market",
+"date": "2017-08-29"
+},
+{
+"ticker": "AN",
+"name": "AutoNation",
+"date": "2017-08-08"
+},
+{
+"ticker": "RIG",
+"name": "Transocean",
+"date": "2017-07-26"
+},
+{
+"ticker": "BBBY",
+"name": "Bed Bath & Beyond",
+"date": "2017-07-26"
+},
+{
+"ticker": "MUR",
+"name": "Murphy Oil",
+"date": "2017-07-26"
+},
+{
+"ticker": "MNK",
+"name": "Mallinckrodt",
+"date": "2017-07-26"
+},
+{
+"ticker": "RAI",
+"name": "Reynolds American",
+"date": "2017-07-26"
+},
+{
+"ticker": "BHI",
+"name": "Baker Hughes",
+"date": "2017-07-07"
+},
+{
+"ticker": "YHOO",
+"name": "Yahoo!",
+"date": "2017-06-19"
+},
+{
+"ticker": "TDC",
+"name": "Teradata",
+"date": "2017-06-19"
+},
+{
+"ticker": "R",
+"name": "Ryder System",
+"date": "2017-06-19"
+},
+{
+"ticker": "MJN",
+"name": "Mead Johnson",
+"date": "2017-06-19"
+},
+{
+"ticker": "TGNA",
+"name": "Tegna",
+"date": "2017-06-02"
+},
+{
+"ticker": "DNB",
+"name": "Dun & Bradstreet",
+"date": "2017-04-05"
+},
+{
+"ticker": "SWN",
+"name": "Southwestern Energy",
+"date": "2017-04-04"
+},
+{
+"ticker": "URBN",
+"name": "Urban Outfitters",
+"date": "2017-03-20"
+},
+{
+"ticker": "FTR",
+"name": "Frontier Communications",
+"date": "2017-03-20"
+},
+{
+"ticker": "FSLR",
+"name": "First Solar",
+"date": "2017-03-20"
+},
+{
+"ticker": "HAR",
+"name": "Harman International",
+"date": "2017-03-16"
+},
+{
+"ticker": "LLTC",
+"name": "Linear Technology",
+"date": "2017-03-13"
+},
+{
+"ticker": "ENDP",
+"name": "Endo International",
+"date": "2017-03-02"
+},
+{
+"ticker": "PBI",
+"name": "Pitney Bowes",
+"date": "2017-03-01"
+},
+{
+"ticker": "SE",
+"name": "Spectra Energy",
+"date": "2017-02-28"
+},
+{
+"ticker": "STJ",
+"name": "St Jude Medical",
+"date": "2017-01-05"
+},
+{
+"ticker": "OI",
+"name": "Owens-Illinois",
+"date": "2016-12-02"
+},
+{
+"ticker": "LM",
+"name": "Legg Mason",
+"date": "2016-12-02"
+},
+{
+"ticker": "AA",
+"name": "Alcoa",
+"date": "2016-11-01"
+},
+{
+"ticker": "DO",
+"name": "Diamond Offshore Drilling",
+"date": "2016-09-30"
+},
+{
+"ticker": "HOT",
+"name": "Starwood Hotels and Resorts",
+"date": "2016-09-22"
+},
+{
+"ticker": "EMC",
+"name": "EMC Corporation",
+"date": "2016-09-08"
+},
+{
+"ticker": "TYC",
+"name": "Tyco International",
+"date": "2016-09-06"
+},
+{
+"ticker": "CPGX",
+"name": "Columbia Pipeline Group",
+"date": "2016-07-05"
+},
+{
+"ticker": "GAS",
+"name": "AGL Resources",
+"date": "2016-07-01"
+},
+{
+"ticker": "TE",
+"name": "TECO Energy",
+"date": "2016-07-01"
+},
+{
+"ticker": "CVC",
+"name": "Cablevision Systems",
+"date": "2016-06-22"
+},
+{
+"ticker": "BXLT",
+"name": "Baxalta",
+"date": "2016-06-03"
+},
+{
+"ticker": "CCE",
+"name": "Coca-Cola Enterprises",
+"date": "2016-05-31"
+},
+{
+"ticker": "ARG",
+"name": "Airgas",
+"date": "2016-05-23"
+},
+{
+"ticker": "TWC",
+"name": "Time Warner Cable",
+"date": "2016-05-18"
+},
+{
+"ticker": "SNDK",
+"name": "SanDisk",
+"date": "2016-05-13"
+},
+{
+"ticker": "ADT",
+"name": "ADT",
+"date": "2016-05-03"
+},
+{
+"ticker": "GME",
+"name": "GameStop",
+"date": "2016-04-25"
+},
+{
+"ticker": "THC",
+"name": "Tenet Healthcare",
+"date": "2016-04-18"
+},
+{
+"ticker": "CAM",
+"name": "Cameron International",
+"date": "2016-04-04"
+},
+{
+"ticker": "POM",
+"name": "Pepco Holdings",
+"date": "2016-03-30"
+},
+{
+"ticker": "ESV",
+"name": "Ensco",
+"date": "2016-03-30"
+},
+{
+"ticker": "GMCR",
+"name": "Keurig Green Mountain",
+"date": "2016-03-07"
+},
+{
+"ticker": "CNX",
+"name": "Consol Energy",
+"date": "2016-03-04"
+},
+{
+"ticker": "PCL",
+"name": "Plum Creek Timber",
+"date": "2016-02-22"
+},
+{
+"ticker": "PCP",
+"name": "Precision Castparts Corporation",
+"date": "2016-02-01"
+},
+{
+"ticker": "BRCM",
+"name": "Broadcom Corporation",
+"date": "2016-02-01"
+},
+{
+"ticker": "ACE",
+"name": "Chubb",
+"date": "2016-01-19"
+},
+{
+"ticker": "FOSL",
+"name": "Fossil Group",
+"date": "2016-01-05"
+},
+{
+"ticker": "ALTR",
+"name": "Altera",
+"date": "2015-12-29"
+},
+{
+"ticker": "CMCSK",
+"name": "Comcast Series K",
+"date": "2015-12-15"
+},
+{
+"ticker": "CSC",
+"name": "Computer Sciences Corporation",
+"date": "2015-12-01"
+},
+{
+"ticker": "SIAL",
+"name": "Sigma-Aldrich",
+"date": "2015-11-19"
+},
+{
+"ticker": "GNW",
+"name": "Genworth Financial",
+"date": "2015-11-18"
+},
+{
+"ticker": "HCBK",
+"name": "Hudson City Bancorp",
+"date": "2015-11-02"
+},
+{
+"ticker": "JOY",
+"name": "Joy Global",
+"date": "2015-10-07"
+},
+{
+"ticker": "HSP",
+"name": "Hospira",
+"date": "2015-09-02"
+},
+{
+"ticker": "PLL",
+"name": "Pall Corporation",
+"date": "2015-08-28"
+},
+{
+"ticker": "DTV",
+"name": "DirecTV",
+"date": "2015-07-29"
+},
+{
+"ticker": "NE",
+"name": "Noble Corporation",
+"date": "2015-07-20"
+},
+{
+"ticker": "FDO",
+"name": "Family Dollar",
+"date": "2015-07-08"
+},
+{
+"ticker": "KRFT",
+"name": "Kraft Foods",
+"date": "2015-07-06"
+},
+{
+"ticker": "ATI",
+"name": "Allegheny Technologies",
+"date": "2015-07-02"
+},
+{
+"ticker": "TEG",
+"name": "Integrys Energy Group",
+"date": "2015-07-01"
+},
+{
+"ticker": "QEP",
+"name": "QEP Resources",
+"date": "2015-07-01"
+},
+{
+"ticker": "LO",
+"name": "Lorillard Tobacco Company",
+"date": "2015-06-11"
+},
+{
+"ticker": "WIN",
+"name": "Windstream Communications",
+"date": "2015-04-07"
+},
+{
+"ticker": "AGN",
+"name": "Allergan",
+"date": "2015-03-23"
+},
+{
+"ticker": "DNR",
+"name": "Denbury Resources",
+"date": "2015-03-23"
+},
+{
+"ticker": "NBR",
+"name": "Nabors Industries",
+"date": "2015-03-23"
+},
+{
+"ticker": "AVP",
+"name": "Avon Products",
+"date": "2015-03-23"
+},
+{
+"ticker": "CFN",
+"name": "Carefusion",
+"date": "2015-03-18"
+},
+{
+"ticker": "PETM",
+"name": "PetSmart",
+"date": "2015-03-12"
+},
+{
+"ticker": "SWY",
+"name": "Safeway",
+"date": "2015-01-27"
+},
+{
+"ticker": "COV",
+"name": "Covidien",
+"date": "2015-01-27"
+},
+{
+"ticker": "BMS",
+"name": "Bemis Company",
+"date": "2014-12-05"
+},
+{
+"ticker": "JBL",
+"name": "Jabil Circuit",
+"date": "2014-11-05"
+},
+{
+"ticker": "BTU",
+"name": "Peabody Energy",
+"date": "2014-09-20"
+},
+{
+"ticker": "GHC",
+"name": "Graham Holdings",
+"date": "2014-09-20"
+},
+{
+"ticker": "RDC",
+"name": "Rowan Companies",
+"date": "2014-08-18"
+},
+{
+"ticker": "X",
+"name": "United States Steel",
+"date": "2014-07-02"
+},
+{
+"ticker": "FRX",
+"name": "Forest Laboratories",
+"date": "2014-07-01"
+},
+{
+"ticker": "IGT",
+"name": "International Game Technology",
+"date": "2014-06-20"
+},
+{
+"ticker": "LSI",
+"name": "LSI Corporation",
+"date": "2014-05-08"
+},
+{
+"ticker": "BEAM",
+"name": "Suntory Global Spirits",
+"date": "2014-05-01"
+},
+{
+"ticker": "SLM",
+"name": "SLM Corporation",
+"date": "2014-05-01"
+},
+{
+"ticker": "CLF",
+"name": "Cliffs Natural Resources",
+"date": "2014-04-02"
+},
+{
+"ticker": "WPX",
+"name": "WPX Energy",
+"date": "2014-03-21"
+},
+{
+"ticker": "LIFE",
+"name": "Life Technologies",
+"date": "2014-01-24"
+},
+{
+"ticker": "ANF",
+"name": "Abercrombie & Fitch",
+"date": "2013-12-23"
+},
+{
+"ticker": "JDSU",
+"name": "JDS Uniphase",
+"date": "2013-12-23"
+},
+{
+"ticker": "TER",
+"name": "Teradyne",
+"date": "2013-12-23"
+},
+{
+"ticker": "MOLX",
+"name": "Molex",
+"date": "2013-12-10"
+},
+{
+"ticker": "JCP",
+"name": "JCPenney",
+"date": "2013-12-02"
+},
+{
+"ticker": "NYX",
+"name": "NYSE Euronext",
+"date": "2013-11-13"
+},
+{
+"ticker": "DELL",
+"name": "Dell",
+"date": "2013-10-29"
+},
+{
+"ticker": "AMD",
+"name": "Advanced Micro Devices",
+"date": "2013-09-20"
+},
+{
+"ticker": "SAI",
+"name": "SAIC",
+"date": "2013-09-20"
+},
+{
+"ticker": "BMC",
+"name": "BMC Software",
+"date": "2013-09-10"
+},
+{
+"ticker": "S",
+"name": "Sprint Nextel",
+"date": "2013-07-08"
+},
+{
+"ticker": "APOL",
+"name": "Apollo Education Group",
+"date": "2013-07-01"
+},
+{
+"ticker": "FHN",
+"name": "First Horizon",
+"date": "2013-06-21"
+},
+{
+"ticker": "HNZ",
+"name": "Heinz",
+"date": "2013-06-06"
+},
+{
+"ticker": "DF",
+"name": "Dean Foods",
+"date": "2013-05-23"
+},
+{
+"ticker": "CVH",
+"name": "Coventry Health Care",
+"date": "2013-05-08"
+},
+{
+"ticker": "PCS",
+"name": "MetroPCS",
+"date": "2013-04-30"
+},
+{
+"ticker": "BIG",
+"name": "Big Lots",
+"date": "2013-02-15"
+},
+{
+"ticker": "FII",
+"name": "Federated Investors",
+"date": "2013-01-02"
+},
+{
+"ticker": "TIE",
+"name": "Titanium Metals",
+"date": "2012-12-21"
+},
+{
+"ticker": "RRD",
+"name": "RR Donnelley",
+"date": "2012-12-11"
+},
+{
+"ticker": "CBE",
+"name": "Cooper Industries",
+"date": "2012-12-03"
+},
+{
+"ticker": "SUN",
+"name": "Sunoco",
+"date": "2012-10-10"
+},
+{
+"ticker": "ANR",
+"name": "Alpha Natural Resources",
+"date": "2012-10-02"
+},
+{
+"ticker": "KFT",
+"name": "Kraft Foods",
+"date": "2012-10-02"
+},
+{
+"ticker": "LXK",
+"name": "Lexmark",
+"date": "2012-10-01"
+},
+{
+"ticker": "DV",
+"name": "DeVry",
+"date": "2012-10-01"
+},
+{
+"ticker": "SHLD",
+"name": "Sears Holdings",
+"date": "2012-09-05"
+},
+{
+"ticker": "GR",
+"name": "Goodrich Corporation",
+"date": "2012-07-31"
+},
+{
+"ticker": "PGN",
+"name": "Progress Energy",
+"date": "2012-07-02"
+},
+{
+"ticker": "SLE",
+"name": "Sara Lee Corporation",
+"date": "2012-06-29"
+},
+{
+"ticker": "NVLS",
+"name": "Novellus Systems",
+"date": "2012-06-05"
+},
+{
+"ticker": "MMI",
+"name": "Motorola Mobility",
+"date": "2012-05-21"
+},
+{
+"ticker": "EP",
+"name": "El Paso Corporation",
+"date": "2012-05-17"
+},
+{
+"ticker": "SVU",
+"name": "Supervalu",
+"date": "2012-04-23"
+},
+{
+"ticker": "MHS",
+"name": "Medco Health Solutions",
+"date": "2012-04-03"
+},
+{
+"ticker": "CEG",
+"name": "Constellation Energy Group",
+"date": "2012-03-13"
+},
+{
+"ticker": "CPWR",
+"name": "Compuware",
+"date": "2011-12-31"
+},
+{
+"ticker": "TLAB",
+"name": "Tellabs",
+"date": "2011-12-20"
+},
+{
+"ticker": "AKS",
+"name": "AK Steel",
+"date": "2011-12-16"
+},
+{
+"ticker": "MWW",
+"name": "Monster Worldwide",
+"date": "2011-12-16"
+},
+{
+"ticker": "WFR",
+"name": "MEMC Electronic Materials",
+"date": "2011-12-16"
+},
+{
+"ticker": "GAS",
+"name": "Nicor Gas",
+"date": "2011-12-12"
+},
+{
+"ticker": "JNS",
+"name": "Janus Capital Group",
+"date": "2011-11-18"
+},
+{
+"ticker": "CEPH",
+"name": "Cephalon",
+"date": "2011-10-14"
+},
+{
+"ticker": "NSM",
+"name": "National Semiconductor",
+"date": "2011-09-23"
+},
+{
+"ticker": "MI",
+"name": "Marshall & Ilsley",
+"date": "2011-07-05"
+},
+{
+"ticker": "RSH",
+"name": "RadioShack",
+"date": "2011-06-30"
+},
+{
+"ticker": "MEE",
+"name": "Massey Energy",
+"date": "2011-06-01"
+},
+{
+"ticker": "NOVL",
+"name": "Novell",
+"date": "2011-04-27"
+},
+{
+"ticker": "GENZ",
+"name": "Genzyme",
+"date": "2011-04-01"
+},
+{
+"ticker": "Q",
+"name": "Qwest Communications",
+"date": "2011-03-31"
+},
+{
+"ticker": "MFE",
+"name": "McAfee",
+"date": "2011-02-28"
+},
+{
+"ticker": "AYE",
+"name": "Allegheny Energy",
+"date": "2011-02-25"
+},
+{
+"ticker": "MDP",
+"name": "Meredith Corp",
+"date": "2011-01-03"
+},
+{
+"ticker": "KG",
+"name": "King Pharmaceuticals",
+"date": "2010-12-17"
+},
+{
+"ticker": "EK",
+"name": "Eastman Kodak",
+"date": "2010-12-17"
+},
+{
+"ticker": "ODP",
+"name": "Office Depot",
+"date": "2010-12-17"
+},
+{
+"ticker": "NYT",
+"name": "The New York Times Company",
+"date": "2010-12-17"
+},
+{
+"ticker": "PTV",
+"name": "Pactiv",
+"date": "2010-11-17"
+},
+{
+"ticker": "SII",
+"name": "Smith International",
+"date": "2010-08-26"
+},
+{
+"ticker": "MIL",
+"name": "Millipore",
+"date": "2010-07-14"
+},
+{
+"ticker": "STR",
+"name": "Questar",
+"date": "2010-06-30"
+},
+{
+"ticker": "XTO",
+"name": "XTO Energy",
+"date": "2010-06-28"
+},
+{
+"ticker": "BJS",
+"name": "BJ Services",
+"date": "2010-04-29"
+},
+{
+"ticker": "RX",
+"name": "IMS Health",
+"date": "2010-02-26"
+},
+{
+"ticker": "CIEN",
+"name": "Ciena",
+"date": "2009-12-18"
+},
+{
+"ticker": "DYN",
+"name": "Dynegy",
+"date": "2009-12-18"
+},
+{
+"ticker": "KBH",
+"name": "KB Home",
+"date": "2009-12-18"
+},
+{
+"ticker": "CVG",
+"name": "Convergys",
+"date": "2009-12-18"
+},
+{
+"ticker": "MBI",
+"name": "MBIA",
+"date": "2009-12-18"
+},
+{
+"ticker": "SGP",
+"name": "Schering-Plough",
+"date": "2009-11-03"
+},
+{
+"ticker": "CBE",
+"name": "Cooper Industries",
+"date": "2009-09-28"
+},
+{
+"ticker": "CTX",
+"name": "Centex Corp.",
+"date": "2009-08-19"
+},
+{
+"ticker": "TEL",
+"name": "TE Connectivity",
+"date": "2009-06-25"
+},
+{
+"ticker": "COV",
+"name": "Covidien",
+"date": "2009-06-05"
+},
+{
+"ticker": "ACAS",
+"name": "American Capital",
+"date": "2009-03-03"
+},
+{
+"ticker": "JNY",
+"name": "Jones Apparel Group",
+"date": "2009-03-03"
+},
+{
+"ticker": "WB",
+"name": "Wachovia Bank",
+"date": "2008-12-31"
+},
+{
+"ticker": "LEH",
+"name": "Lehman Brothers",
+"date": "2008-09-16"
+},
+{
+"ticker": "FRE",
+"name": "Freddie Mac",
+"date": "2008-09-12"
+},
+{
+"ticker": "FNM",
+"name": "Fannie Mae",
+"date": "2008-09-12"
+},
+{
+"ticker": "CFC",
+"name": "Countrywide Financial Corp",
+"date": "2008-07-01"
+},
+{
+"ticker": "BC",
+"name": "Brunswick",
+"date": "2008-06-23"
+},
+{
+"ticker": "OMX",
+"name": "OfficeMax",
+"date": "2008-06-23"
+},
+{
+"ticker": "ABK",
+"name": "Ambac Financial",
+"date": "2008-06-10"
+},
+{
+"ticker": "TRB",
+"name": "Tribune Media",
+"date": "2007-12-20"
+},
+{
+"ticker": "DJ",
+"name": "Dow Jones",
+"date": "2007-12-13"
+},
+{
+"ticker": "AV",
+"name": "Avaya",
+"date": "2007-10-26"
+},
+{
+"ticker": "SLR",
+"name": "Solectron",
+"date": "2007-10-02"
+},
+{
+"ticker": "NCR",
+"name": "NCR Corporation",
+"date": "2007-10-01"
+},
+{
+"ticker": "MXIM",
+"name": "Maxim Integrated Products",
+"date": "2007-09-27"
+},
+{
+"ticker": "FDC",
+"name": "First Data",
+"date": "2007-09-26"
+},
+{
+"ticker": "KSE",
+"name": "KeySpan",
+"date": "2007-08-24"
+},
+{
+"ticker": "ADCT",
+"name": "ADC Telecommunications",
+"date": "2007-07-02"
+},
+{
+"ticker": "TSG",
+"name": "Sabre Corporation",
+"date": "2007-03-30"
+},
+{
+"ticker": "SBL",
+"name": "Symbol Technologies",
+"date": "2007-01-10"
+},
+{
+"ticker": "ABS",
+"name": "Albertsons",
+"date": "2006-06-02"
+},
+{
+"ticker": "T",
+"name": "AT&T Corporation",
+"date": "2005-11-18"
+},
+{
+"ticker": "GLK",
+"name": "Great Lakes Chemical",
+"date": "2005-07-01"
+},
+{
+"ticker": "QTRN",
+"name": "Quintiles Transnational",
+"date": "2003-09-25"
+},
+{
+"ticker": "BS",
+"name": "Bethlehem Steel",
+"date": "2000-12-05"
+},
+{
+"ticker": "OI",
+"name": "Owens-Illinois",
+"date": "2000-12-05"
+},
+{
+"ticker": "GRA",
+"name": "WR Grace",
+"date": "2000-12-05"
+},
+{
+"ticker": "CCK",
+"name": "Crown Holdings",
+"date": "2000-12-05"
+},
+{
+"ticker": "RAD",
+"name": "Rite Aid",
+"date": "2000-07-27"
+},
+{
+"ticker": "TMC",
+"name": "Times Mirror",
+"date": "2000-06-12"
+},
+{
+"ticker": "SMS",
+"name": "Shared Medical Systems",
+"date": "2000-06-07"
+},
+{
+"ticker": "LDW",
+"name": "Laidlaw",
+"date": "1999-12-08"
+},
+{
+"ticker": "HPH",
+"name": "Harnischfeger Industries",
+"date": "1999-06-09"
+},
+{
+"ticker": "AN",
+"name": "Amoco",
+"date": "1998-12-11"
+},
+{
+"ticker": "GRN",
+"name": "General Re",
+"date": "1998-12-11"
+},
+{
+"ticker": "SUN",
+"name": "SunAmerica",
+"date": "1998-12-11"
+},
+{
+"ticker": "USL",
+"name": "USLife",
+"date": "1997-06-17"
+},
+{
+"ticker": "MCK",
+"name": "McKesson",
+"date": "1994-09-30"
+},
+{
+"ticker": "HNG",
+"name": "Houston Natural Gas",
+"date": "1976-07-01"
+},
+{
+"ticker": "AYE",
+"name": "Allegheny Energy",
+"date": "1976-07-01"
+}
+]
