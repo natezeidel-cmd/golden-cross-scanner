@@ -1,0 +1,104 @@
+{
+ "kind": "short",
+ "start_cash": 100000.0,
+ "started": "2026-12-29",
+ "spy_start": 735.84,
+ "cash": 130000.0,
+ "positions": {
+  "FFIV": {
+   "shares": 15.275504637206765,
+   "cost": 7000.0,
+   "opened": "2026-12-29",
+   "thesis": "Fresh death cross only 5% below its high with volume 1.6x normal: not washed out, so there's room to fall. Historically death crosses near highs kept lagging the S&P.",
+   "last_price": 458.25
+  },
+  "JCI": {
+   "shares": 42.42381390086969,
+   "cost": 6000.0,
+   "opened": "2026-12-29",
+   "thesis": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up.",
+   "last_price": 141.43
+  },
+  "STT": {
+   "shares": 38.06623524933384,
+   "cost": 6000.0,
+   "opened": "2026-12-29",
+   "thesis": "Death cross 4 days ago with the gap still widening. Custody banks are rolling over; small size and I'll cover before mid-January earnings.",
+   "last_price": 157.62
+  },
+  "NWSA": {
+   "shares": 225.8185923974407,
+   "cost": 6000.0,
+   "opened": "2026-12-29",
+   "thesis": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names.",
+   "last_price": 26.57
+  },
+  "UNH": {
+   "shares": 14.11512294272083,
+   "cost": 5000.0,
+   "opened": "2026-12-29",
+   "thesis": "Crossed yesterday; still in a downtrend 23% off its high. Smallest size because it's further off its high and healthcare could rebound.",
+   "last_price": 354.23
+  }
+ },
+ "trades": [
+  {
+   "date": "2026-12-29",
+   "ticker": "FFIV",
+   "side": "SHORT",
+   "shares": 15.2755,
+   "price": 458.25,
+   "value": 7000.0,
+   "reason": "Fresh death cross only 5% below its high with volume 1.6x normal: not washed out, so there's room to fall. Historically death crosses near highs kept lagging the S&P."
+  },
+  {
+   "date": "2026-12-29",
+   "ticker": "JCI",
+   "side": "SHORT",
+   "shares": 42.4238,
+   "price": 141.43,
+   "value": 6000.0,
+   "reason": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up."
+  },
+  {
+   "date": "2026-12-29",
+   "ticker": "STT",
+   "side": "SHORT",
+   "shares": 38.0662,
+   "price": 157.62,
+   "value": 6000.0,
+   "reason": "Death cross 4 days ago with the gap still widening. Custody banks are rolling over; small size and I'll cover before mid-January earnings."
+  },
+  {
+   "date": "2026-12-29",
+   "ticker": "NWSA",
+   "side": "SHORT",
+   "shares": 225.8186,
+   "price": 26.57,
+   "value": 6000.0,
+   "reason": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names."
+  },
+  {
+   "date": "2026-12-29",
+   "ticker": "UNH",
+   "side": "SHORT",
+   "shares": 14.1151,
+   "price": 354.23,
+   "value": 5000.0,
+   "reason": "Crossed yesterday; still in a downtrend 23% off its high. Smallest size because it's further off its high and healthcare could rebound."
+  }
+ ],
+ "history": [
+  {
+   "date": "2026-12-29",
+   "value": 100000.0,
+   "spy": 735.84
+  }
+ ],
+ "notes": [
+  {
+   "date": "2026-12-29",
+   "text": "Market is washed out (S&P below its 200-day, only 35% of stocks above theirs), and history says death crosses in this setting usually bounce. So I'm starting small: 30% shorted across five sectors, avoiding the deeply oversold names, and keeping 70% unused to add if the market keeps weakening."
+  }
+ ]
+}
