@@ -35,7 +35,7 @@ main{max-width:1280px;margin:0 auto;padding:0 24px 40px}
 .tile{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
 .tile .k{color:var(--text-secondary);font-size:12px} .tile .v{font-size:26px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
 .tile .n{color:var(--text-secondary);font-size:12px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:8px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-top:8px;overflow-x:auto} .tab{white-space:nowrap}
 .tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:inherit;color:var(--text-secondary);cursor:pointer}
 .tab[aria-selected=true]{color:var(--text-primary);border-bottom-color:var(--series-1);font-weight:600}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
@@ -111,6 +111,7 @@ h3{font-size:14px;margin:0 0 6px}
     <button class="tab" role="tab" data-tab="portfolio" aria-selected="false">Paper portfolio</button>
     <button class="tab" role="tab" data-tab="backtest" aria-selected="false">Backtest</button>
     <button class="tab" role="tab" data-tab="market" aria-selected="false">Market</button>
+    <button class="tab" role="tab" data-tab="claude" aria-selected="false">Claude's $100k</button>
   </div>
 
   <div class="filters" id="filters">
@@ -234,7 +235,7 @@ function sorted(rows) {
 }
 
 function renderTable() {
-  const page = {stats: renderStats, portfolio: renderPortfolio, backtest: renderBacktest, market: renderMarket}[tab];
+  const page = {stats: renderStats, portfolio: renderPortfolio, backtest: renderBacktest, market: renderMarket, claude: renderClaude}[tab];
   $(".table-wrap").hidden = !!page; $("#filters").hidden = !!page; $("#stats").hidden = !page; $("#detail").hidden = !!page;
   if (page) { page(); return; }
   const cols = COLS[tab], s = sort[tab];
@@ -441,6 +442,47 @@ function renderMarket() {
   });
   ["Mon", "", "Wed", "", "Fri"].forEach((l, r) => { if (l) svg += `<text x="0" y="${top + r * (cell + gap) + 10}" font-size="10" fill="var(--text-secondary)">${l}</text>`; });
   $("#heat").innerHTML = `<div style="overflow-x:auto"><svg viewBox="0 0 ${left + (maxCol + 1) * (cell + gap)} ${top + 5 * (cell + gap)}" style="min-width:640px;width:100%;height:auto" role="img" aria-label="Golden crosses per trading day over the past year">${svg}</svg></div>`;
+}
+
+// ---------- Claude's $100k ----------
+let CP = null, cpLoading = false;
+function renderClaude() {
+  if (!CP) {
+    $("#stats").innerHTML = '<div class="panel"><p class="empty">Loading…</p></div>';
+    if (!cpLoading) { cpLoading = true; fetch("claude_portfolio.json?" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { CP = j; if (tab === "claude") renderClaude(); })
+      .catch(() => { CP = {positions: {}, trades: [], history: [], notes: [], cash: 100000, start_cash: 100000}; if (tab === "claude") renderClaude(); }); }
+    return;
+  }
+  const px = {...Object.fromEntries(Object.entries(D.quotes || {}).map(([t, q]) => [t, q.price])), ...Object.fromEntries(D.rows.map(r => [r.ticker, r.price]))};
+  const pos = Object.entries(CP.positions).map(([t, p]) => { const price = px[t] ?? p.last_price ?? p.cost / p.shares, value = p.shares * price;
+    return {t, ...p, price, value, pnl: value - p.cost, ret: (value / p.cost - 1) * 100}; }).sort((a, b) => b.value - a.value);
+  const total = CP.cash + pos.reduce((a, p) => a + p.value, 0), ret = (total / CP.start_cash - 1) * 100;
+  const spyNow = px.SPY, spyRet = spyNow && CP.spy_start ? (spyNow / CP.spy_start - 1) * 100 : null;
+  const closed = CP.trades.filter(t => t.side === "SELL"), wins = closed.filter(t => t.pnl > 0).length;
+  const note = CP.notes.length ? CP.notes[CP.notes.length - 1] : null;
+  const posRow = p => `<tr><td><b>${esc(p.t)}</b></td><td class="num">${p.shares.toFixed(2)}</td><td class="num">${fmtNum(p.cost / p.shares)}</td><td class="num">${fmtNum(p.price)}</td><td class="num">${fmtMoney(p.value)}</td><td class="num">${(p.value / total * 100).toFixed(1)}%</td><td class="num ${cls(p.ret)}">${fmtPct(p.ret, 1)}</td><td>${fmtDate(p.opened)}</td><td class="sub" style="white-space:normal;min-width:240px">${esc(p.thesis || "")}</td></tr>`;
+  const tradeRow = t => `<tr><td>${fmtDate(t.date)} ${t.date.slice(2, 4)}</td><td><span class="tag ${t.side === "BUY" ? "t-good" : "t-warn"}">${t.side}</span></td><td><b>${esc(t.ticker)}</b></td><td class="num">${fmtNum(t.price)}</td><td class="num">${fmtMoney(t.value)}</td><td class="num ${cls(t.pnl)}">${t.pnl == null ? "" : fmtMoney(t.pnl)}</td><td class="sub" style="white-space:normal;min-width:260px">${esc(t.reason)}</td></tr>`;
+  $("#stats").innerHTML = `<div class="panel">
+    <h2>Claude's $100k paper account</h2>
+    <div class="meta">Claude picks the trades with its own judgement each weekday after the pre-close scan, using the scan's data, and explains each one. Long only, no leverage, no position over 20%. Trades fill at the scan's price. Simulated money; not investment advice.${CP.started ? ` Started ${fmtDate(CP.started)} ${CP.started.slice(0, 4)}.` : " The first trades haven't been made yet."}</div>
+    <div class="hr-grid">
+      ${tile("Account value", fmtMoney(total), `started at ${fmtMoney(CP.start_cash)}`)}
+      ${tile("Return", `<span class="${cls(ret)}">${fmtPct(ret, 2)}</span>`)}
+      ${tile("S&P 500 (SPY) since start", spyRet == null ? "–" : fmtPct(spyRet, 2), spyRet == null ? "" : `${ret >= spyRet ? "ahead by" : "behind by"} ${Math.abs(ret - spyRet).toFixed(2)} points`)}
+      ${tile("Cash", fmtMoney(CP.cash), `${(CP.cash / total * 100).toFixed(0)}% of the account`)}
+      ${tile("Trades", CP.trades.length, closed.length ? `${wins} of ${closed.length} sales at a profit` : "")}
+    </div>
+    ${note ? `<div class="warn-box" style="background:var(--accent-bg);color:var(--text-primary)"><b>Claude's note, ${fmtDate(note.date)}:</b> ${esc(note.text)}</div>` : ""}
+    ${CP.history.length > 1 ? '<div id="cpchart"></div>' : ""}
+    <h3 style="margin-top:12px">Holdings (${pos.length})</h3>
+    ${miniTable([["Ticker"], ["Shares", "num"], ["Avg cost", "num"], ["Price", "num"], ["Value", "num"], ["Weight", "num"], ["Return", "num"], ["Bought"], ["Why I own it"]], pos.map(posRow), "All cash for now.")}
+    <h3 style="margin-top:12px">Trade log (newest first)</h3>
+    ${miniTable([["Date"], ["Side"], ["Ticker"], ["Price", "num"], ["Value", "num"], ["Profit", "num"], ["Reason"]], CP.trades.slice().reverse().map(tradeRow), "No trades yet.")}
+  </div>`;
+  if (CP.history.length > 1) {
+    const h = CP.history, s0 = h.find(x => x.spy)?.spy;
+    lineChart($("#cpchart"), h.map(x => x.date), [{v: h.map(x => x.value), color: "var(--series-1)", label: "Claude's account"}, {v: h.map(x => x.spy && s0 ? CP.start_cash * x.spy / s0 : null), color: "var(--series-price)", label: "S&P 500 (SPY)", dash: "4 3"}], {fmt: v => "$" + (v / 1000).toFixed(1) + "k"});
+  }
 }
 
 function renderTiles() {

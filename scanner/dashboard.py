@@ -159,11 +159,17 @@ def _past_earnings(tk) -> list[str]:
 
 def _extras(ticker: str) -> dict:
     import yfinance as yf
-    tk = yf.Ticker(ticker)
-    out = {"news": _news(tk), "earnings": _earnings(tk), **_info(tk)}
-    if not ticker.startswith("^"):
-        out.update(_analysts(tk), _insiders(tk), past_earnings=_past_earnings(tk))
-    return out
+    try:
+        tk = yf.Ticker(ticker)
+        out = {"news": _news(tk), "earnings": _earnings(tk), **_info(tk)}
+        if not ticker.startswith("^"):
+            out.update(_analysts(tk))
+            out.update(_insiders(tk))
+            out["past_earnings"] = _past_earnings(tk)
+        return out
+    except Exception:  # noqa: BLE001 - one bad ticker must not break the dashboard
+        log.warning("dashboard: extras failed for %s", ticker, exc_info=True)
+        return {}
 
 
 # ---------- hit rate: how often "approaching" became a cross over the past year ----------
@@ -276,6 +282,31 @@ def update_history(results: pd.DataFrame, prices: dict[str, pd.DataFrame], run_d
 
 # ---------- the dashboard data file ----------
 
+def quotes(prices: dict[str, pd.DataFrame]) -> dict:
+    """Latest price and MA state for Claude's held tickers and the index ETFs (see claude_trader.py)."""
+    want = {t for t in config.WATCHLIST if not t.startswith("^")}
+    book = DOCS / "claude_portfolio.json"
+    if book.exists():
+        try:
+            want |= set(json.loads(book.read_text()).get("positions", {}))
+        except ValueError:
+            log.warning("dashboard: couldn't read %s", book)
+    out = {}
+    for t in sorted(want):
+        df = prices.get(t)
+        if df is None:
+            continue
+        close = df["Close"].dropna()
+        if close.empty:
+            continue
+        f = close.rolling(config.FAST_MA).mean().iloc[-1]
+        s = close.rolling(config.SLOW_MA).mean().iloc[-1]
+        out[t] = {"price": _num(close.iloc[-1]), "date": close.index[-1].date().isoformat(),
+                  "fast_ma": _num(f), "slow_ma": _num(s), "gap_pct": _num((f - s) / s * 100) if s else None,
+                  "chg_1d_pct": _num((close.iloc[-1] / close.iloc[-2] - 1) * 100) if len(close) > 1 else None}
+    return out
+
+
 def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, warnings: list[str],
           slot: str, run_time: str) -> Path:
     flagged = results[results.status.isin(["crossed", "approaching"])].copy()
@@ -357,7 +388,7 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
         "generated": run_time, "slot": slot, "data_date": run_date, "stats": stats, "warnings": warnings,
         "settings": {"fast": config.FAST_MA, "slow": config.SLOW_MA, "approach_pct": config.APPROACH_PCT,
                      "recent_days": config.RECENT_DAYS, "trend_days": config.TREND_DAYS},
-        "hit_rate": hr, "rows": rows, **extra,
+        "hit_rate": hr, "rows": rows, **extra, "quotes": quotes(prices),
         "tracker": sorted(hist.values(), key=lambda h: h.get("last_seen", ""), reverse=True),
     }
     DOCS.mkdir(exist_ok=True)

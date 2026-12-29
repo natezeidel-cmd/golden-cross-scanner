@@ -1,0 +1,32 @@
+name: Publish dashboard
+
+# Republishes docs/ when Claude's paper-trading log changes between scans.
+# (The scan workflow publishes after every scan itself; its own commits don't trigger this.)
+on:
+  push:
+    branches: [main]
+    paths: ["docs/claude_portfolio.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v4
