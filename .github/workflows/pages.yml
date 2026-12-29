@@ -1,11 +1,11 @@
 name: Publish dashboard
 
-# Republishes docs/ when Claude's paper-trading log changes between scans.
+# Republishes docs/ when Claude's paper-trading log or the page itself changes between scans.
 # (The scan workflow publishes after every scan itself; its own commits don't trigger this.)
 on:
   push:
     branches: [main]
-    paths: ["docs/claude_portfolio.json"]
+    paths: ["docs/claude_portfolio.json", "docs/index.html"]
   workflow_dispatch:
 
 permissions:
