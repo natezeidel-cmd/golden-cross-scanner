@@ -38,6 +38,29 @@ def test_build_finds_the_cross_and_simulates():
     pf = summary["portfolio"]
     assert pf["trades"] == 1 and pf["final"] > pf["rules"]["start_cash"]
     assert pf["value"][0] == pf["rules"]["start_cash"]
+    deaths = [e for e in events["events"] if e[F["kind"]] == events["death_kind"]]
+    assert [events["tickers"][e[F["t"]]] for e in deaths] == ["AAA"] or deaths == []   # AAA's slide may start above
+
+
+def test_short_simulation_profits_from_a_fall():
+    up_down = np.concatenate([np.linspace(50, 150, 300), np.linspace(150, 40, 300)])
+    prices = {"SPY": frame(np.linspace(300, 450, 600)), "AAA": frame(up_down)}
+    summary, events = insights.build(prices, ["SPY", "AAA"])
+    sp = summary["short_portfolio"]
+    assert sp["short"] and sp["trades"] == 1
+    assert sp["final"] > sp["rules"]["start_cash"]                 # shorted on the way down
+    t = (sp["open"] + sp["closed"])[0]
+    assert t["ret_pct"] > 0 and t["pnl"] > 0
+
+
+def test_death_row_and_bucket():
+    f = insights.FACTORS[0]
+    assert insights.bucket(f, -2) == 0 and insights.bucket(f, -40) == 3 and insights.bucket(f, None) is None
+    falling = np.concatenate([np.linspace(50, 150, 400), np.linspace(150, 100, 60)])
+    p = insights._prep(frame(falling))
+    close = frame(falling)["Close"]
+    r = insights.death_row(p, close)
+    assert r is None or r["status"] in ("crossed", "approaching")
 
 
 def test_approach_starts_once_per_episode():

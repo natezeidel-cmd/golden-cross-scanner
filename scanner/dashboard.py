@@ -283,14 +283,14 @@ def update_history(results: pd.DataFrame, prices: dict[str, pd.DataFrame], run_d
 # ---------- the dashboard data file ----------
 
 def quotes(prices: dict[str, pd.DataFrame]) -> dict:
-    """Latest price and MA state for Claude's held tickers and the index ETFs (see claude_trader.py)."""
+    """Latest price and MA state for Claude's held tickers (both books) and the index ETFs (see claude_trader.py)."""
     want = {t for t in config.WATCHLIST if not t.startswith("^")}
-    book = DOCS / "claude_portfolio.json"
-    if book.exists():
-        try:
-            want |= set(json.loads(book.read_text()).get("positions", {}))
-        except ValueError:
-            log.warning("dashboard: couldn't read %s", book)
+    for book in (DOCS / "claude_portfolio.json", DOCS / "claude_short_portfolio.json"):
+        if book.exists():
+            try:
+                want |= set(json.loads(book.read_text()).get("positions", {}))
+            except ValueError:
+                log.warning("dashboard: couldn't read %s", book)
     out = {}
     for t in sorted(want):
         df = prices.get(t)
@@ -342,6 +342,8 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
                 "c": [_num(v) for v in close.loc[tail]],
                 "f": [_num(v) for v in f.loc[tail]],
                 "s": [_num(v) for v in s.loc[tail]],
+                **{k: [_num(v) for v in df[col].reindex(tail)] for k, col in (("o", "Open"), ("h", "High"), ("l", "Low")) if col in df},
+                **({"v": [None if pd.isna(v) else int(v) for v in df["Volume"].reindex(tail)]} if "Volume" in df else {}),
             }
             hi52 = (df["High"] if "High" in df else close).dropna().iloc[-252:].max()
             from_high = _num((close.iloc[-1] / hi52 - 1) * 100, 1) if hi52 else None
@@ -379,7 +381,16 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
     universe = [t for t in results.ticker]
     hr = hit_rate(prices, universe)
     try:
-        extra, events = insights.build(prices, universe)
+        extra, events = insights.build(prices, universe, score_for=set(flagged.ticker))
+        scores = extra.pop("_scores", {})
+        for row in rows:
+            sc = scores.get(row["ticker"], {}).get(row["status"])
+            row["score"] = sc and sc["score"]
+            row["score_detail"] = sc
+        names = dict(zip(results.ticker, results.name_))
+        idx = dict(zip(results.ticker, results.indexes))
+        for dr in extra.get("death_rows", []):
+            dr["name"], dr["indexes"] = names.get(dr["ticker"]), idx.get(dr["ticker"])
     except Exception:  # noqa: BLE001 - the rest of the dashboard still works without these
         log.exception("dashboard: backtest/portfolio/breadth failed")
         extra, events = {}, {}

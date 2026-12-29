@@ -88,6 +88,7 @@ h3{font-size:14px;margin:0 0 6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px} @media (max-width:860px){.two{grid-template-columns:1fr}}
 .mini td,.mini th{padding:5px 8px;cursor:default} .mini tbody tr{cursor:default}
 .heat{display:block;width:100%;height:auto;margin-top:6px}
+.score-box{background:var(--accent-bg);border-radius:8px;padding:8px 12px;margin:0 0 10px} .score-box summary{cursor:pointer}
 .more{color:var(--link);background:none;border:0;font:inherit;font-size:13px;cursor:pointer;padding:0}
 .toggle{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface-1);color:var(--text-secondary);cursor:pointer}
 .toggle[aria-pressed=true]{color:var(--text-primary);border-color:var(--series-3)}
@@ -107,12 +108,15 @@ h3{font-size:14px;margin:0 0 6px}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="approaching" aria-selected="true">Approaching a cross</button>
     <button class="tab" role="tab" data-tab="crossed" aria-selected="false">Recently crossed</button>
+    <button class="tab" role="tab" data-tab="death" aria-selected="false">Death crosses</button>
     <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Tracker</button>
     <button class="tab" role="tab" data-tab="stats" aria-selected="false">Hit rate</button>
     <button class="tab" role="tab" data-tab="portfolio" aria-selected="false">Paper portfolio</button>
     <button class="tab" role="tab" data-tab="backtest" aria-selected="false">Backtest</button>
+    <button class="tab" role="tab" data-tab="works" aria-selected="false">What works</button>
     <button class="tab" role="tab" data-tab="market" aria-selected="false">Market</button>
     <button class="tab" role="tab" data-tab="claude" aria-selected="false">Claude's $100k</button>
+    <button class="tab" role="tab" data-tab="claudeshort" aria-selected="false">Claude's shorts</button>
   </div>
 
   <div class="filters" id="filters">
@@ -150,11 +154,11 @@ const isUS = t => !t.startsWith("^") && !t.includes(".");
 const links = t => `<a href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}" target="_blank" rel="noopener">Yahoo</a>` +
   (isUS(t) ? ` · <a href="https://finviz.com/quote.ashx?t=${encodeURIComponent(t)}" target="_blank" rel="noopener">FinViz</a>` : "");
 
-let D, tab = "approaching", sort = {}, selected = null, range = 130, showSpy = false, showMarks = true;
+let D, tab = "approaching", sort = {}, selected = null, range = 130, showSpy = false, showMarks = true, candles = true;
 
 const COLS = {
   approaching: [
-    ["ticker", "Ticker"], ["name", "Name"], ["indexes", "Index"], ["sector", "Sector"],
+    ["ticker", "Ticker"], ["score", "Score", "num", scoreCell], ["name", "Name"], ["indexes", "Index"], ["sector", "Sector"],
     ["gap_pct", "Gap now", "num", r => fmtPct(r.gap_pct)],
     ["gap_change_pct", "Closed in 5d", "num", r => fmtPct(r.gap_change_pct)],
     ["est_days_to_cross", "Expected cross", "", r => r.expected_cross_date ? `${fmtDate(r.expected_cross_date)} <span class="tag ${r.est_days_to_cross <= 3 ? "t-warn" : "t-muted"}">~${Math.max(1, Math.ceil(r.est_days_to_cross))}d</span>` : "–"],
@@ -164,7 +168,7 @@ const COLS = {
     ["avg_volume", "Avg vol", "num", r => fmtVol(r.avg_volume)],
   ],
   crossed: [
-    ["ticker", "Ticker"], ["name", "Name"], ["indexes", "Index"], ["sector", "Sector"],
+    ["ticker", "Ticker"], ["score", "Score", "num", scoreCell], ["name", "Name"], ["indexes", "Index"], ["sector", "Sector"],
     ["cross_date", "Cross date", "", r => fmtDate(r.cross_date)],
     ["days_since_cross", "When", "", r => r.days_since_cross === 0 ? '<span class="tag t-good">today</span>' : `${r.days_since_cross}d ago`],
     ["perf_since_cross_pct", "Since cross", "num", r => `<span class="${r.perf_since_cross_pct > 0 ? "pos" : r.perf_since_cross_pct < 0 ? "neg" : ""}">${fmtPct(r.perf_since_cross_pct)}</span>`],
@@ -173,6 +177,15 @@ const COLS = {
     ["market_cap", "Mkt cap", "num", r => fmtCap(r.market_cap)], ["pe", "P/E", "num", r => r.pe == null ? "–" : r.pe.toFixed(1)],
     ["from_high_pct", "From 52w high", "num", r => fmtPct(r.from_high_pct, 1)], ["signals", "Signals", "", sigCell],
     ["avg_volume", "Avg vol", "num", r => fmtVol(r.avg_volume)],
+  ],
+  death: [
+    ["ticker", "Ticker"], ["name", "Name"], ["indexes", "Index"],
+    ["status", "Status", "", r => r.status === "crossed" ? `<span class="tag t-bad">Crossed below</span>` : `<span class="tag t-warn">Approaching</span>`],
+    ["days_since_cross", "When", "", r => r.status === "crossed" ? (r.days_since_cross === 0 ? '<span class="tag t-bad">today</span>' : `${r.days_since_cross}d ago`) : (r.est_days_to_cross != null ? `~${Math.max(1, Math.ceil(r.est_days_to_cross))}d away` : "–")],
+    ["gap_pct", "50 vs 200", "num", r => fmtPct(r.gap_pct)],
+    ["mom60", "3-month return", "num", r => `<span class="${cls(r.mom60)}">${fmtPct(r.mom60, 1)}</span>`],
+    ["from_high_pct", "From 52w high", "num", r => fmtPct(r.from_high_pct, 1)],
+    ["price", "Price", "num", r => fmtNum(r.price)], ["avg_volume", "Avg vol", "num", r => fmtVol(r.avg_volume)],
   ],
   tracker: [
     ["ticker", "Ticker"], ["name", "Name"], ["first_flagged", "First flagged", "", r => fmtDate(r.first_flagged)],
@@ -195,6 +208,11 @@ function sigCell(r) {
   if (r.from_high_pct != null && r.from_high_pct >= -5) b.push(`<span class="badge" title="Within 5% of its 52-week high">Near high</span>`);
   return b.join("") || "–";
 }
+function scoreCell(r) {
+  if (r.score == null) return "–";
+  const c = r.score >= 70 ? "t-good" : r.score <= 30 ? "t-bad" : "t-muted";
+  return `<span class="tag ${c}" title="Strength score: how this setup ranks against 2 years of similar signals on the factors that historically beat the S&P 500">${r.score}</span>`;
+}
 function earnCell(r) {
   if (!r.earnings) return "–";
   return r.earnings_soon ? `<span class="tag t-warn" title="Earnings within 2 weeks">⚠ ${fmtDate(r.earnings)}</span>` : fmtDate(r.earnings);
@@ -210,6 +228,7 @@ function rowsFor(t) {
     const keep = ["sector", "earnings", "earnings_soon", "market_cap", "pe", "div_yield", "profitable", "upgrades_30d", "insider_buys_90d", "from_high_pct"];
     return D.tracker.map(h => ({...h, ...Object.fromEntries(keep.map(k => [k, byT[h.ticker]?.[k]]))}));
   }
+  if (t === "death") return D.death_rows || [];
   return D.rows.filter(r => r.status === t);
 }
 function filtered() {
@@ -227,7 +246,7 @@ function filtered() {
     (tab === "tracker" || (r.avg_volume ?? 0) >= minv) && (!earn || r.earnings_soon));
 }
 function sorted(rows) {
-  const s = sort[tab] || {approaching: {k: "est_days_to_cross", dir: 1}, crossed: {k: "days_since_cross", dir: 1}, tracker: {k: "last_seen", dir: -1}}[tab];
+  const s = sort[tab] || {approaching: {k: "est_days_to_cross", dir: 1}, crossed: {k: "days_since_cross", dir: 1}, death: {k: "days_since_cross", dir: 1}, tracker: {k: "last_seen", dir: -1}}[tab];
   return rows.slice().sort((a, b) => {
     let x = s.k === "signals" ? sigScore(a) : a[s.k], y = s.k === "signals" ? sigScore(b) : b[s.k];
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
@@ -236,7 +255,7 @@ function sorted(rows) {
 }
 
 function renderTable() {
-  const page = {stats: renderStats, portfolio: renderPortfolio, backtest: renderBacktest, market: renderMarket, claude: renderClaude}[tab];
+  const page = {stats: renderStats, portfolio: renderPortfolio, backtest: renderBacktest, market: renderMarket, claude: () => renderClaude("long"), claudeshort: () => renderClaude("short"), works: renderWorks}[tab];
   $(".table-wrap").hidden = !!page; $("#filters").hidden = !!page; $("#stats").hidden = !page; $("#detail").hidden = !!page;
   if (page) { page(); return; }
   const cols = COLS[tab], s = sort[tab];
@@ -302,15 +321,19 @@ const tile = (k, v, n = "") => `<div class="tile"><div class="k">${k}</div><div 
 const miniTable = (head, rows, empty) => `<div class="table-wrap data-table" style="max-height:340px"><table class="mini"><thead><tr>${head.map(([h, c]) => `<th class="${c || ""}">${h}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.join("") : `<tr><td class="empty" colspan="${head.length}">${empty}</td></tr>`}</tbody></table></div>`;
 
 // ---------- paper portfolio ----------
+let PF_SIDE = "long";
 function renderPortfolio() {
-  const P = D.portfolio;
-  if (!P || !P.d) { $("#stats").innerHTML = '<div class="panel"><p class="empty">The paper portfolio appears after the next scan.</p></div>'; return; }
+  const short = PF_SIDE === "short", P = short ? D.short_portfolio : D.portfolio;
+  const sw = `<div class="range" style="margin:0 0 10px;justify-content:flex-start">${[["long", "Buy every golden cross"], ["short", "Short every death cross"]].map(([k, l]) =>
+    `<button data-pf="${k}" aria-pressed="${PF_SIDE === k}">${l}</button>`).join("")}</div>`;
+  if (!P || !P.d) { $("#stats").innerHTML = `<div class="panel">${sw}<p class="empty">This portfolio appears after the next scan.</p></div>`; bindPf(); return; }
   const R = P.rules, beat = P.return_pct - P.bench_return_pct;
   const tr = t => `<tr><td><b>${esc(t.ticker)}</b></td><td>${fmtDate(t.buy_date)} ${t.buy_date.slice(2, 4)}</td><td class="num">${fmtNum(t.buy)}</td><td>${t.sell_date ? fmtDate(t.sell_date) + " " + t.sell_date.slice(2, 4) : "–"}</td><td class="num">${fmtNum(t.sell)}</td><td class="num ${cls(t.ret_pct)}">${fmtPct(t.ret_pct, 1)}</td><td class="num ${cls(t.pnl)}">${fmtMoney(t.pnl)}</td><td class="sub">${esc(t.reason)}</td></tr>`;
-  const head = [["Ticker"], ["Bought"], ["Buy", "num"], ["Sold"], [P.open ? "Sell / now" : "Sell", "num"], ["Return", "num"], ["Profit", "num"], ["Why sold"]];
-  $("#stats").innerHTML = `<div class="panel">
-    <h2>Paper portfolio: $${R.start_cash.toLocaleString()} following every golden cross</h2>
-    <div class="meta">A simulation on real prices since ${fmtDate(P.start)} ${P.start.slice(0, 4)}. Each golden cross (stocks over $${R.min_price}, average volume over ${fmtVol(R.min_avg_volume)}) is bought at that day's close with ${R.position_pct}% of the portfolio, if there's cash. It's sold after ${R.max_hold_days} trading days, or sooner if the ${D.settings.fast}-day falls back below the ${D.settings.slow}-day. When several cross on the same day, the most heavily traded go first.</div>
+  const head = short ? [["Ticker"], ["Shorted"], ["Short at", "num"], ["Covered"], ["Cover / now", "num"], ["Return", "num"], ["Profit", "num"], ["Why covered"]]
+                     : [["Ticker"], ["Bought"], ["Buy", "num"], ["Sold"], ["Sell / now", "num"], ["Return", "num"], ["Profit", "num"], ["Why sold"]];
+  $("#stats").innerHTML = `<div class="panel">${sw}
+    <h2>Paper portfolio: $${R.start_cash.toLocaleString()} ${short ? "shorting every death cross" : "following every golden cross"}</h2>
+    <div class="meta">A simulation on real prices since ${fmtDate(P.start)} ${P.start.slice(0, 4)}. Each ${short ? "death" : "golden"} cross (stocks over $${R.min_price}, average volume over ${fmtVol(R.min_avg_volume)}) is ${short ? "sold short" : "bought"} at that day's close with ${R.position_pct}% of the portfolio, if there's cash. It's ${short ? "covered" : "sold"} after ${R.max_hold_days} trading days, or sooner if the ${D.settings.fast}-day ${short ? "climbs back above" : "falls back below"} the ${D.settings.slow}-day. When several cross on the same day, the most heavily traded go first.${short ? " Each short's size is set aside as collateral, so the account never borrows more than it has." : ""} Kept completely separate from the ${short ? "golden-cross" : "death-cross"} portfolio.</div>
     <div class="hr-grid">
       ${tile("Portfolio value", fmtMoney(P.final), `started at ${fmtMoney(R.start_cash)}`)}
       ${tile("Return", `<span class="${cls(P.return_pct)}">${fmtPct(P.return_pct, 1)}</span>`)}
@@ -318,15 +341,17 @@ function renderPortfolio() {
       ${tile("Win rate", P.win_rate_pct == null ? "–" : P.win_rate_pct + "%", `of ${P.closed.length} closed trades`)}
       ${tile("Average trade", fmtPct(P.avg_trade_pct, 1))}
       ${tile("Worst drop from a peak", fmtPct(P.max_drawdown_pct, 1), "max drawdown")}
-      ${tile("Holding now", P.open.length, `${fmtMoney(P.cash)} in cash`)}
+      ${tile(short ? "Short now" : "Holding now", P.open.length, `${fmtMoney(P.cash)} in cash`)}
     </div>
     <div id="pfchart"></div>
-    <div class="two"><div><h3>Holding now (${P.open.length})</h3>${miniTable(head, P.open.map(tr), "Nothing held right now.")}</div>
+    <div class="two"><div><h3>${short ? "Short now" : "Holding now"} (${P.open.length})</h3>${miniTable(head, P.open.map(tr), "No open positions right now.")}</div>
     <div><h3>Closed trades (${P.closed.length}, newest first)</h3>${miniTable(head, P.closed.map(tr), "No closed trades yet.")}</div></div>
-    <p class="note">Simulated, not real money. It uses today's index members, so stocks that were dropped or delisted over the period are missing, which flatters results. No trading costs or taxes. Not investment advice.</p>
+    <p class="note">Simulated, not real money. It uses today's index members, so stocks that were dropped or delisted over the period are missing${short ? ", which hurts a short strategy: the losers that would have paid off most are gone" : ", which flatters results"}. No trading costs, borrowing fees or taxes. Not investment advice.</p>
   </div>`;
-  lineChart($("#pfchart"), P.d, [{v: P.value, color: "var(--series-1)", label: "Paper portfolio"}, {v: P.bench, color: "var(--series-price)", label: "S&P 500 (SPY)", dash: "4 3"}], {fmt: v => "$" + (v / 1000).toFixed(1) + "k"});
+  lineChart($("#pfchart"), P.d, [{v: P.value, color: "var(--series-1)", label: short ? "Death-cross shorts" : "Golden-cross longs"}, {v: P.bench, color: "var(--series-price)", label: "S&P 500 (SPY)", dash: "4 3"}], {fmt: v => "$" + (v / 1000).toFixed(1) + "k"});
+  bindPf();
 }
+function bindPf() { document.querySelectorAll("[data-pf]").forEach(b => b.onclick = () => { PF_SIDE = b.dataset.pf; renderPortfolio(); }); }
 
 // ---------- backtest ----------
 let EV = null, evLoading = false;
@@ -334,19 +359,21 @@ const BT = {kind: 0, hold: "60", minp: 5, minv: 500000, hi: 100, up: false};
 function renderBacktest() {
   if (!EV) {
     $("#stats").innerHTML = '<div class="panel"><p class="empty">Loading two years of signals…</p></div>';
-    if (!evLoading) { evLoading = true; fetch("events.json?" + Date.now()).then(r => r.json()).then(j => { EV = j; if (tab === "backtest") renderBacktest(); })
+    if (!evLoading) { evLoading = true; fetch("events.json?" + Date.now()).then(r => r.json()).then(j => { EV = j; if (tab === "backtest") renderBacktest(); else if (tab === "works") renderWorks(); })
       .catch(() => { $("#stats").innerHTML = '<div class="panel"><p class="empty">The backtest appears after the next scan.</p></div>'; }); }
     return;
   }
   const levels = EV.approach_levels, horizons = EV.horizons;
-  const holdLbl = {10: "2 weeks", 20: "1 month", 60: "3 months", 120: "6 months", 250: "1 year", exit: `until the ${D.settings.fast}-day falls back below`};
-  if (BT.kind !== 0 && BT.hold === "exit") BT.hold = "60";
+  const DK = EV.death_kind, hasExit = BT.kind === 0 || BT.kind === DK;
+  const holdLbl = {10: "2 weeks", 20: "1 month", 60: "3 months", 120: "6 months", 250: "1 year",
+    exit: BT.kind === DK ? `until the ${D.settings.fast}-day climbs back above` : `until the ${D.settings.fast}-day falls back below`};
+  if (!hasExit && BT.hold === "exit") BT.hold = "60";
   $("#stats").innerHTML = `<div class="panel">
     <h2>Backtest: what if you'd bought every signal?</h2>
     <div class="meta">Every signal from the past ~2 years across today's scanned stocks (${EV.events.length.toLocaleString()} in all). Change the rules and the results update.</div>
     <div class="controls">
-      <label>Buy when <select id="bt-kind"><option value="0">the golden cross happens</option>${levels.map((l, i) => `<option value="${i + 1}">it starts approaching (within ${l}%)</option>`).join("")}</select></label>
-      <label>Hold for <select id="bt-hold">${horizons.map(h => `<option value="${h}">${holdLbl[h]}</option>`).join("")}${BT.kind === 0 ? `<option value="exit">${holdLbl.exit}</option>` : ""}</select></label>
+      <label>Buy when <select id="bt-kind"><option value="0">the golden cross happens</option>${levels.map((l, i) => `<option value="${i + 1}">it starts approaching (within ${l}%)</option>`).join("")}${DK != null ? `<option value="${DK}">the death cross happens (contrarian)</option>` : ""}</select></label>
+      <label>Hold for <select id="bt-hold">${horizons.map(h => `<option value="${h}">${holdLbl[h]}</option>`).join("")}${hasExit ? `<option value="exit">${holdLbl.exit}</option>` : ""}</select></label>
       <label>Min price <span><input type="range" id="bt-minp" min="1" max="100" step="1" value="${BT.minp}"> <output>$${BT.minp}</output></span></label>
       <label>Min avg volume <select id="bt-minv">${[[100000, "100K"], [250000, "250K"], [500000, "500K"], [1000000, "1M"], [5000000, "5M"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
       <label>Max distance below 52-week high <span><input type="range" id="bt-hi" min="2" max="100" step="1" value="${BT.hi}"> <output>${BT.hi >= 100 ? "any" : BT.hi + "%"}</output></span></label>
@@ -395,7 +422,8 @@ function btResults() {
   const byR = rows.slice().sort((a, b) => b.r - a.r);
   const tr = x => `<tr><td><b>${esc(x.t)}</b></td><td>${fmtDate(x.date)} ${x.date.slice(2, 4)}</td><td class="num ${cls(x.r)}">${fmtPct(x.r, 1)}${x.open ? ' <span class="tag t-muted">open</span>' : ""}</td><td class="num">${fmtPct(x.spy, 1)}</td></tr>`;
   const head = [["Ticker"], ["Signal"], ["Return", "num"], ["S&P same days", "num"]];
-  out.innerHTML = `<div class="hr-grid">
+  const isDeath = BT.kind === EV.death_kind;
+  out.innerHTML = `${isDeath ? `<p class="sub">Buying every death cross: the contrarian bet that bad news is already in the price. Shorting would make the opposite of these returns: an average of ${fmtPct(-avg, 1)}, winning ${(rs.filter(v => v < 0).length / n * 100).toFixed(1)}% of the time.</p>` : ""}<div class="hr-grid">
       ${tile("Trades", n.toLocaleString())}
       ${tile("Win rate", (rs.filter(v => v > 0).length / n * 100).toFixed(1) + "%", "ended higher than bought")}
       ${tile("Average return", `<span class="${cls(avg)}">${fmtPct(avg, 1)}</span>`, `median ${fmtPct(med, 1)}`)}
@@ -405,6 +433,62 @@ function btResults() {
     <h3>Spread of returns</h3>
     <svg class="heat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of trade returns">${bars}${labels}</svg>
     <div class="two"><div><h3>Best trades</h3>${miniTable(head, byR.slice(0, 10).map(tr), "")}</div><div><h3>Worst trades</h3>${miniTable(head, byR.slice(-10).reverse().map(tr), "")}</div></div>`;
+}
+
+// ---------- what works: every factor, split into groups, vs the S&P 500 ----------
+const WK = {kind: 0, hold: 60};
+function renderWorks() {
+  if (!EV) {
+    $("#stats").innerHTML = '<div class="panel"><p class="empty">Loading two years of signals…</p></div>';
+    if (!evLoading) { evLoading = true; fetch("events.json?" + Date.now()).then(r => r.json()).then(j => { EV = j; if (tab === "works") renderWorks(); else if (tab === "backtest") renderBacktest(); })
+      .catch(() => { $("#stats").innerHTML = '<div class="panel"><p class="empty">This appears after the next scan.</p></div>'; }); }
+    return;
+  }
+  if (!EV.factors) { $("#stats").innerHTML = '<div class="panel"><p class="empty">This appears after the next scan.</p></div>'; return; }
+  const F = Object.fromEntries(EV.fields.map((f, i) => [f, i])), spy = EV.spy, DK = EV.death_kind;
+  const kinds = [[0, "Golden cross"], ...EV.approach_levels.map((l, i) => [i + 1, `Approaching (within ${l}%)`]), ...(DK != null ? [[DK, "Death cross (contrarian buy)"]] : [])];
+  const stats = rows => {
+    if (!rows.length) return null;
+    const ex = rows.map(r => r.r - r.s);
+    return {n: rows.length, win: rows.filter(r => r.r > 0).length / rows.length * 100, avg: rows.reduce((a, r) => a + r.r, 0) / rows.length,
+            ex: ex.reduce((a, b) => a + b, 0) / ex.length, beat: ex.filter(v => v > 0).length / ex.length * 100};
+  };
+  const collect = kind => {
+    const out = [];
+    for (const e of EV.events) {
+      if (e[F.kind] !== kind) continue;
+      const r = e[F["r" + WK.hold]], di = e[F.di]; if (r == null || di + WK.hold >= spy.length || !spy[di] || !spy[di + WK.hold]) continue;
+      out.push({e, r, s: (spy[di + WK.hold] / spy[di] - 1) * 100});
+    }
+    return out;
+  };
+  const rows = collect(WK.kind), all = stats(rows);
+  const cell = st => st ? `<td class="num">${st.n.toLocaleString()}</td><td class="num">${st.win.toFixed(0)}%</td><td class="num ${cls(st.avg)}">${fmtPct(st.avg, 1)}</td><td class="num ${cls(st.ex)}"><b>${fmtPct(st.ex, 1)}</b></td><td class="num">${st.beat.toFixed(0)}%</td>` : '<td class="num" colspan="5">–</td>';
+  const head = `<tr><th>Group</th><th class="num">Signals</th><th class="num">Win rate</th><th class="num">Avg return</th><th class="num">Vs S&amp;P</th><th class="num">Beat S&amp;P</th></tr>`;
+  const val = (e, key) => key === "dollar_vol" ? e[F.dollar_vol] : e[F[key]];
+  const inB = (v, lo, hi) => v != null && (lo == null || v >= lo) && (hi == null || v < hi);
+  const holdOpts = [[10, "2 weeks"], [20, "1 month"], [60, "3 months"], [120, "6 months"], [250, "1 year"]];
+  const tables = EV.factors.map(f => {
+    const groups = f.buckets.map(([label, lo, hi]) => [label, stats(rows.filter(r => inB(val(r.e, f.key), lo, hi)))]);
+    const best = Math.max(...groups.map(([, st]) => st && st.n >= 30 ? st.ex : -Infinity));
+    return `<div><h3>${esc(f.label)}</h3><div class="table-wrap"><table class="mini"><thead>${head}</thead><tbody>${groups.map(([label, st]) =>
+      `<tr${st && st.n >= 30 && st.ex === best ? ' style="background:var(--good-bg)"' : ""}><td>${esc(label)}${st && st.n < 30 ? ' <span class="sub">(few)</span>' : ""}</td>${cell(st)}</tr>`).join("")}</tbody></table></div></div>`;
+  }).join("");
+  const compare = kinds.map(([k, label]) => `<tr${k === WK.kind ? ' style="background:var(--accent-bg)"' : ""}><td>${esc(label)}</td>${cell(stats(collect(k)))}</tr>`).join("");
+  $("#stats").innerHTML = `<div class="panel">
+    <h2>What actually works?</h2>
+    <div class="meta">Every signal of the past ~2 years, split by each factor, to see which groups beat the S&amp;P 500 over the same days. <b>Vs S&amp;P</b> is the average return minus SPY's; the best group in each table is shaded green. These factors also drive each stock's strength score.</div>
+    <div class="controls">
+      <label>Signal <select id="wk-kind">${kinds.map(([k, l]) => `<option value="${k}" ${k === WK.kind ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+      <label>Hold for <select id="wk-hold">${holdOpts.map(([h, l]) => `<option value="${h}" ${h === WK.hold ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    </div>
+    <h3>Signal types compared</h3>
+    <div class="table-wrap"><table class="mini"><thead>${head}</thead><tbody>${compare}</tbody></table></div>
+    <div class="two">${tables}</div>
+    <p class="note">${all ? `All ${all.n.toLocaleString()} signals of this type averaged ${fmtPct(all.ex, 1)} vs the S&amp;P. ` : ""}Groups with fewer than 30 signals are marked "few" and aren't shaded. Today's index members only (survivorship bias), no costs. Patterns found in past data often weaken once you trade on them. Not investment advice.</p>
+  </div>`;
+  $("#wk-kind").onchange = e => { WK.kind = +e.target.value; renderWorks(); };
+  $("#wk-hold").onchange = e => { WK.hold = +e.target.value; renderWorks(); };
 }
 
 // ---------- market ----------
@@ -421,6 +505,7 @@ function renderMarket() {
       ${tile("Stocks above their 200-day", a200 == null ? "–" : a200 + "%", ago(B.above200, 21) != null ? `${(a200 - ago(B.above200, 21) >= 0 ? "+" : "") + (a200 - ago(B.above200, 21)).toFixed(1)} points vs a month ago` : "")}
       ${tile(`${D.settings.fast}-day above ${D.settings.slow}-day`, gold == null ? "–" : gold + "%", "of stocks")}
       ${tile("S&P 500 trend", D.spy_above200 ? '<span class="pos">Uptrend</span>' : '<span class="neg">Downtrend</span>', "SPY vs its 200-day")}
+      ${B.deaths ? tile("Death crosses, last 20 days", B.deaths.slice(-20).reduce((a, b) => a + b, 0).toLocaleString(), `${B.deaths.slice(-260).reduce((a, b) => a + b, 0).toLocaleString()} in the past year`) : ""}
       ${tile("Golden crosses, last 20 days", B.crosses.slice(-20).reduce((a, b) => a + b, 0).toLocaleString(), `${B.crosses.slice(-260).reduce((a, b) => a + b, 0).toLocaleString()} in the past year`)}
     </div>
     <h3>Market breadth</h3><div id="breadth"></div>
@@ -446,43 +531,51 @@ function renderMarket() {
 }
 
 // ---------- Claude's $100k ----------
-let CP = null, cpLoading = false;
-function renderClaude() {
+const CPB = {long: null, short: null}, cpLoading = {};
+function renderClaude(kind) {
+  const short = kind === "short", file = short ? "claude_short_portfolio.json" : "claude_portfolio.json", myTab = short ? "claudeshort" : "claude";
+  const CP = CPB[kind];
   if (!CP) {
     $("#stats").innerHTML = '<div class="panel"><p class="empty">Loading…</p></div>';
-    if (!cpLoading) { cpLoading = true; fetch("claude_portfolio.json?" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { CP = j; if (tab === "claude") renderClaude(); })
-      .catch(() => { CP = {positions: {}, trades: [], history: [], notes: [], cash: 100000, start_cash: 100000}; if (tab === "claude") renderClaude(); }); }
+    if (!cpLoading[kind]) { cpLoading[kind] = true; fetch(file + "?" + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { CPB[kind] = j; if (tab === myTab) renderClaude(kind); })
+      .catch(() => { CPB[kind] = {positions: {}, trades: [], history: [], notes: [], cash: 100000, start_cash: 100000}; if (tab === myTab) renderClaude(kind); }); }
     return;
   }
-  const px = {...Object.fromEntries(Object.entries(D.quotes || {}).map(([t, q]) => [t, q.price])), ...Object.fromEntries(D.rows.map(r => [r.ticker, r.price]))};
-  const pos = Object.entries(CP.positions).map(([t, p]) => { const price = px[t] ?? p.last_price ?? p.cost / p.shares, value = p.shares * price;
-    return {t, ...p, price, value, pnl: value - p.cost, ret: (value / p.cost - 1) * 100}; }).sort((a, b) => b.value - a.value);
-  const total = CP.cash + pos.reduce((a, p) => a + p.value, 0), ret = (total / CP.start_cash - 1) * 100;
+  const px = {...Object.fromEntries(Object.entries(D.quotes || {}).map(([t, q]) => [t, q.price])),
+              ...Object.fromEntries((D.death_rows || []).map(r => [r.ticker, r.price])), ...Object.fromEntries(D.rows.map(r => [r.ticker, r.price]))};
+  const pos = Object.entries(CP.positions).map(([t, p]) => { const price = px[t] ?? p.last_price ?? p.cost / p.shares, value = p.shares * price, pnl = short ? p.cost - value : value - p.cost;
+    return {t, ...p, price, value, pnl, ret: pnl / p.cost * 100}; }).sort((a, b) => b.value - a.value);
+  const exposure = pos.reduce((a, p) => a + p.value, 0);
+  const total = short ? CP.cash - exposure : CP.cash + exposure, ret = (total / CP.start_cash - 1) * 100;
   const spyNow = px.SPY, spyRet = spyNow && CP.spy_start ? (spyNow / CP.spy_start - 1) * 100 : null;
-  const closed = CP.trades.filter(t => t.side === "SELL"), wins = closed.filter(t => t.pnl > 0).length;
+  const closeSide = short ? "COVER" : "SELL", closed = CP.trades.filter(t => t.side === closeSide), wins = closed.filter(t => t.pnl > 0).length;
   const note = CP.notes.length ? CP.notes[CP.notes.length - 1] : null;
+  const sideTag = s => `<span class="tag ${s === "BUY" || s === "COVER" ? "t-good" : s === "SHORT" ? "t-bad" : "t-warn"}">${s}</span>`;
   const posRow = p => `<tr><td><b>${esc(p.t)}</b></td><td class="num">${p.shares.toFixed(2)}</td><td class="num">${fmtNum(p.cost / p.shares)}</td><td class="num">${fmtNum(p.price)}</td><td class="num">${fmtMoney(p.value)}</td><td class="num">${(p.value / total * 100).toFixed(1)}%</td><td class="num ${cls(p.ret)}">${fmtPct(p.ret, 1)}</td><td>${fmtDate(p.opened)}</td><td class="sub" style="white-space:normal;min-width:240px">${esc(p.thesis || "")}</td></tr>`;
-  const tradeRow = t => `<tr><td>${fmtDate(t.date)} ${t.date.slice(2, 4)}</td><td><span class="tag ${t.side === "BUY" ? "t-good" : "t-warn"}">${t.side}</span></td><td><b>${esc(t.ticker)}</b></td><td class="num">${fmtNum(t.price)}</td><td class="num">${fmtMoney(t.value)}</td><td class="num ${cls(t.pnl)}">${t.pnl == null ? "" : fmtMoney(t.pnl)}</td><td class="sub" style="white-space:normal;min-width:260px">${esc(t.reason)}</td></tr>`;
+  const tradeRow = t => `<tr><td>${fmtDate(t.date)} ${t.date.slice(2, 4)}</td><td>${sideTag(t.side)}</td><td><b>${esc(t.ticker)}</b></td><td class="num">${fmtNum(t.price)}</td><td class="num">${fmtMoney(t.value)}</td><td class="num ${cls(t.pnl)}">${t.pnl == null ? "" : fmtMoney(t.pnl)}</td><td class="sub" style="white-space:normal;min-width:260px">${esc(t.reason)}</td></tr>`;
   $("#stats").innerHTML = `<div class="panel">
-    <h2>Claude's $100k paper account</h2>
-    <div class="meta">Claude picks the trades with its own judgement each weekday after the pre-close scan, using the scan's data, and explains each one. Long only, no leverage, no position over 20%. Trades fill at the scan's price. Simulated money; not investment advice.${CP.started ? ` Started ${fmtDate(CP.started)} ${CP.started.slice(0, 4)}.` : " The first trades haven't been made yet."}</div>
+    <h2>Claude's ${short ? "$100k short account" : "$100k paper account"}</h2>
+    <div class="meta">${short
+      ? "A separate $100k account, kept apart from the long one. Claude sells short stocks from the death-cross list with its own judgement each weekday after the pre-close scan, and explains each trade. A short makes money when the price falls. No position over 20%, and total shorts never exceed the account's value (no leverage). Trades fill at the scan's price."
+      : "Claude picks the trades with its own judgement each weekday after the pre-close scan, using the scan's data, and explains each one. Long only, no leverage, no position over 20%. Trades fill at the scan's price."} Simulated money; not investment advice.${CP.started ? ` Started ${fmtDate(CP.started)} ${CP.started.slice(0, 4)}.` : " The first trades haven't been made yet."}</div>
     <div class="hr-grid">
       ${tile("Account value", fmtMoney(total), `started at ${fmtMoney(CP.start_cash)}`)}
       ${tile("Return", `<span class="${cls(ret)}">${fmtPct(ret, 2)}</span>`)}
       ${tile("S&P 500 (SPY) since start", spyRet == null ? "–" : fmtPct(spyRet, 2), spyRet == null ? "" : `${ret >= spyRet ? "ahead by" : "behind by"} ${Math.abs(ret - spyRet).toFixed(2)} points`)}
-      ${tile("Cash", fmtMoney(CP.cash), `${(CP.cash / total * 100).toFixed(0)}% of the account`)}
-      ${tile("Trades", CP.trades.length, closed.length ? `${wins} of ${closed.length} sales at a profit` : "")}
+      ${short ? tile("Shorted", fmtMoney(exposure), total > 0 ? `${(exposure / total * 100).toFixed(0)}% of the account` : "")
+              : tile("Cash", fmtMoney(CP.cash), `${(CP.cash / total * 100).toFixed(0)}% of the account`)}
+      ${tile("Trades", CP.trades.length, closed.length ? `${wins} of ${closed.length} ${short ? "covers" : "sales"} at a profit` : "")}
     </div>
     ${note ? `<div class="warn-box" style="background:var(--accent-bg);color:var(--text-primary)"><b>Claude's note, ${fmtDate(note.date)}:</b> ${esc(note.text)}</div>` : ""}
     ${CP.history.length > 1 ? '<div id="cpchart"></div>' : ""}
-    <h3 style="margin-top:12px">Holdings (${pos.length})</h3>
-    ${miniTable([["Ticker"], ["Shares", "num"], ["Avg cost", "num"], ["Price", "num"], ["Value", "num"], ["Weight", "num"], ["Return", "num"], ["Bought"], ["Why I own it"]], pos.map(posRow), "All cash for now.")}
+    <h3 style="margin-top:12px">${short ? "Short positions" : "Holdings"} (${pos.length})</h3>
+    ${miniTable([["Ticker"], ["Shares", "num"], [short ? "Avg short price" : "Avg cost", "num"], ["Price", "num"], ["Value", "num"], ["Weight", "num"], ["Return", "num"], [short ? "Shorted" : "Bought"], [short ? "Why I'm short" : "Why I own it"]], pos.map(posRow), short ? "No shorts open." : "All cash for now.")}
     <h3 style="margin-top:12px">Trade log (newest first)</h3>
     ${miniTable([["Date"], ["Side"], ["Ticker"], ["Price", "num"], ["Value", "num"], ["Profit", "num"], ["Reason"]], CP.trades.slice().reverse().map(tradeRow), "No trades yet.")}
   </div>`;
   if (CP.history.length > 1) {
     const h = CP.history, s0 = h.find(x => x.spy)?.spy;
-    lineChart($("#cpchart"), h.map(x => x.date), [{v: h.map(x => x.value), color: "var(--series-1)", label: "Claude's account"}, {v: h.map(x => x.spy && s0 ? CP.start_cash * x.spy / s0 : null), color: "var(--series-price)", label: "S&P 500 (SPY)", dash: "4 3"}], {fmt: v => "$" + (v / 1000).toFixed(1) + "k"});
+    lineChart($("#cpchart"), h.map(x => x.date), [{v: h.map(x => x.value), color: "var(--series-1)", label: short ? "Claude's short account" : "Claude's account"}, {v: h.map(x => x.spy && s0 ? CP.start_cash * x.spy / s0 : null), color: "var(--series-price)", label: "S&P 500 (SPY)", dash: "4 3"}], {fmt: v => "$" + (v / 1000).toFixed(1) + "k"});
   }
 }
 
@@ -502,6 +595,17 @@ function renderTiles() {
 function renderDetail(t) {
   selected = t;
   const r = D.rows.find(x => x.ticker === t), h = (D.tracker || []).find(x => x.ticker === t);
+  const dr = !r && (D.death_rows || []).find(x => x.ticker === t);
+  if (dr) {
+    document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.t === t));
+    $("#detail").innerHTML = `<div class="panel"><h2>${esc(t)} <span class="sub">${esc(dr.name || "")}</span></h2>
+      <div class="meta">${esc(dr.indexes || "")} · ${links(t)}</div>
+      <div class="facts">${fact("Status", dr.status === "crossed" ? `<span class="tag t-bad">Death cross ${fmtDate(dr.cross_date)}</span>` : `<span class="tag t-warn">Approaching (~${Math.max(1, Math.ceil(dr.est_days_to_cross || 1))}d)</span>`)}
+      ${fact("Price", fmtNum(dr.price))}${fact(`${D.settings.fast} vs ${D.settings.slow}-day`, fmtPct(dr.gap_pct))}${fact("Gap change, 5d", fmtPct(dr.gap_change_pct))}
+      ${fact("3-month return", fmtPct(dr.mom60, 1))}${fact("From 52-week high", fmtPct(dr.from_high_pct, 1))}${fact("200-day, past month", fmtPct(dr.slope200, 2))}${fact("Volume vs 100-day", dr.vol_surge == null ? "–" : dr.vol_surge.toFixed(2) + "×")}</div>
+      <p class="note">A death cross is the ${D.settings.fast}-day average falling below the ${D.settings.slow}-day: the bearish mirror of a golden cross. Claude's short account picks from this list. Charts and news are only fetched for the golden-cross lists.</p></div>`;
+    return;
+  }
   document.querySelectorAll("#tbl tbody tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.t === t));
   if (!r) {
     $("#detail").innerHTML = `<div class="panel"><h2>${esc(t)} <span class="sub">${esc(h?.name || "")}</span></h2>
@@ -532,6 +636,9 @@ function renderDetail(t) {
       ${fact("Upgrades / downgrades (30d)", r.upgrades_30d == null ? "–" : `${r.upgrades_30d} / ${r.downgrades_30d ?? 0}`)}
       ${fact("Insider buys (90d)", r.insider_buys_90d == null ? "–" : r.insider_buys_90d + (r.insider_buy_value ? ` <span class="sub">(${fmtMoney(r.insider_buy_value)})</span>` : ""))}
     </div>
+    ${r.score_detail ? `<details class="score-box"><summary><b>Strength score ${r.score}/100</b> <span class="sub">· better than ${r.score}% of past ${r.status === "crossed" ? "golden crosses" : "approach signals"} · similar setups averaged ${fmtPct(r.score_detail.expected_vs_spy, 1)} vs the S&amp;P over 3 months · show why</span></summary>
+      <table class="mini" style="margin-top:6px"><tbody>${r.score_detail.parts.map(([f, b, a]) => `<tr><td>${esc(f)}</td><td>${esc(b)}</td><td class="num ${cls(a)}">${a > 0 ? "+" : ""}${a.toFixed(2)} pts</td></tr>`).join("")}</tbody></table>
+      <p class="note">Each factor's points are how much better or worse than average past signals in that group did against the S&amp;P 500 over 3 months, shrunk when the group is small. The score is where the total ranks among 2 years of past signals. It's fitted on the same history it ranks, so treat it as a guide, not a forecast.</p></details>` : ""}
     ${r.latest_upgrade ? `<p class="sub" style="margin:-4px 0 8px">Latest upgrade: ${esc(r.latest_upgrade.firm)} to ${esc(r.latest_upgrade.to)}${r.latest_upgrade.from ? " from " + esc(r.latest_upgrade.from) : ""}, ${fmtDate(r.latest_upgrade.date)}</p>` : ""}
     <div style="margin-top:14px"><div>
       <div class="chart-head">
@@ -539,6 +646,7 @@ function renderDetail(t) {
         <div class="legend"><span><i style="background:var(--series-price)"></i>Price</span><span><i style="background:var(--series-1)"></i>${D.settings.fast}-day</span><span><i style="background:var(--series-2)"></i>${D.settings.slow}-day</span>${showSpy && D.spy ? '<span><i style="background:var(--series-3)"></i>S&amp;P 500 (scaled)</span>' : ""}</div>
         <button class="toggle" data-toggle="spy" aria-pressed="${showSpy}" ${D.spy ? "" : "hidden"}>Compare S&amp;P 500</button>
         <button class="toggle" data-toggle="marks" aria-pressed="${showMarks}">Earnings &amp; news</button>
+        <button class="toggle" data-toggle="candles" aria-pressed="${candles}" ${r.series && r.series.o ? "" : "hidden"}>Candles + volume</button>
         <div class="range">${[[65, "3M"], [130, "6M"], [260, "1Y"], [520, "2Y"]].map(([n, l]) => `<button data-range="${n}" aria-pressed="${range === n}">${l}</button>`).join("")}</div>
       </div>
       <div class="chart" id="chart"></div>
@@ -560,7 +668,10 @@ function drawChart(r) {
   const S = r.series; if (!S) { $("#chart").innerHTML = '<p class="sub">No price history.</p>'; return; }
   const n = Math.min(range, S.d.length), off = S.d.length - n;
   const d = S.d.slice(off), c = S.c.slice(off), f = S.f.slice(off), s = S.s.slice(off);
+  const cnd = candles && S.o && S.h && S.l;
+  const o = cnd ? S.o.slice(off) : null, hh = cnd ? S.h.slice(off) : null, ll = cnd ? S.l.slice(off) : null, vv = S.v ? S.v.slice(off) : null;
   const W = 1100, H = 500, m = {l: 8, r: 64, t: 14, b: 26}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ph = cnd && vv ? ih * 0.78 : ih;  // price area; the volume band sits underneath
   let spy = null;
   if (showSpy && D.spy) {
     const m0 = new Map(D.spy.d.map((x, i) => [x, D.spy.c[i]]));
@@ -569,9 +680,23 @@ function drawChart(r) {
     const i0 = raw.findIndex((v, i) => v != null && c[i] != null);
     if (i0 >= 0) spy = raw.map(v => v == null ? null : v / raw[i0] * c[i0]);
   }
-  const vals = [...c, ...f, ...s, ...(spy || [])].filter(v => v != null);
+  const vals = [...c, ...f, ...s, ...(spy || []), ...(cnd ? [...hh, ...ll] : [])].filter(v => v != null);
   let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
-  const x = i => m.l + (n === 1 ? 0 : i / (n - 1) * iw), y = v => m.t + (hi - v) / (hi - lo) * ih;
+  const x = i => m.l + (n === 1 ? 0 : i / (n - 1) * iw), y = v => m.t + (hi - v) / (hi - lo) * ph;
+  let bars = "";
+  if (cnd) {
+    const bw = Math.max(1, iw / n * 0.7);
+    for (let i = 0; i < n; i++) {
+      if ([o[i], hh[i], ll[i], c[i]].some(v => v == null)) continue;
+      const up = c[i] >= o[i], col = up ? "var(--good)" : "var(--bad)";
+      bars += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(hh[i])}" y2="${y(ll[i])}" stroke="${col}" stroke-width="1"/><rect x="${x(i) - bw / 2}" y="${y(Math.max(o[i], c[i]))}" width="${bw}" height="${Math.max(1, Math.abs(y(o[i]) - y(c[i])))}" fill="${col}"/>`;
+    }
+    if (vv) {
+      const vmax = Math.max(...vv.filter(v => v != null)) || 1, vb = m.t + ih, vh = ih * 0.18;
+      for (let i = 0; i < n; i++) if (vv[i] != null) { const hgt = vv[i] / vmax * vh; bars += `<rect x="${x(i) - bw / 2}" y="${vb - hgt}" width="${bw}" height="${hgt}" fill="${o[i] != null && c[i] < o[i] ? "var(--bad)" : "var(--good)"}" opacity=".35"/>`; }
+      bars += `<text x="${m.l + iw + 6}" y="${vb - vh + 10}" font-size="11" fill="var(--text-secondary)">Vol</text>`;
+    }
+  }
   const path = arr => arr.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).reduce((acc, p) => {
     if (p == null) { acc.pen = false; return acc; } acc.s += (acc.pen ? "L" : "M") + p; acc.pen = true; return acc; }, {s: "", pen: false}).s;
   const ticks = 4, grid = [];
@@ -590,13 +715,13 @@ function drawChart(r) {
   if (showMarks) {
     const pos = new Map(d.map((x, i) => [x, i]));
     const near = day => { if (pos.has(day)) return pos.get(day); const i = d.findIndex(x => x >= day); return i > 0 ? i : null; };
-    (r.past_earnings || []).forEach(e => { const i = near(e); if (i != null) marks += `<g><title>Earnings ${fmtDate(e)}</title><line x1="${x(i)}" x2="${x(i)}" y1="${m.t + ih - 14}" y2="${m.t + ih}" stroke="var(--text-secondary)"/><text x="${x(i)}" y="${m.t + ih - 17}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text-secondary)">E</text></g>`; });
+    (r.past_earnings || []).forEach(e => { const i = near(e); if (i != null) marks += `<g><title>Earnings ${fmtDate(e)}</title><line x1="${x(i)}" x2="${x(i)}" y1="${m.t + ph - 14}" y2="${m.t + ph}" stroke="var(--text-secondary)"/><text x="${x(i)}" y="${m.t + ph - 17}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text-secondary)">E</text></g>`; });
     (r.news || []).forEach(nw => { if (!nw.time) return; const day = new Date(nw.time).toISOString().slice(0, 10); const i = near(day); if (i != null) marks += `<circle cx="${x(i)}" cy="${m.t + 3}" r="3.5" fill="var(--series-3)"><title>${esc(fmtDate(day) + ": " + nw.title)}</title></circle>`; });
   }
   const lastLbl = (arr, color, label) => { const v = arr[n - 1]; return v == null ? "" : `<text x="${m.l + iw + 6}" y="${y(v) + 4}" font-size="11" font-weight="600" fill="var(--text-primary)"><tspan fill="${color}">■</tspan> ${label}</text>`; };
   $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(r.ticker)} price with ${D.settings.fast}- and ${D.settings.slow}-day moving averages">
     ${grid.join("")}${xt.join("")}
-    <path d="${path(c)}" fill="none" stroke="var(--series-price)" stroke-width="1.5"/>
+    ${bars}${cnd ? "" : `<path d="${path(c)}" fill="none" stroke="var(--series-price)" stroke-width="1.5"/>`}
     <path d="${path(s)}" fill="none" stroke="var(--series-2)" stroke-width="2"/>
     <path d="${path(f)}" fill="none" stroke="var(--series-1)" stroke-width="2"/>
     ${spy ? `<path d="${path(spy)}" fill="none" stroke="var(--series-3)" stroke-width="1.5" stroke-dasharray="4 3"/>` : ""}
@@ -611,7 +736,7 @@ function drawChart(r) {
     const p = pt.matrixTransform(svg.getScreenCTM().inverse());
     const i = Math.max(0, Math.min(n - 1, Math.round((p.x - m.l) / iw * (n - 1))));
     xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
-    tip.innerHTML = `<b>${fmtDate(d[i])}</b><br>Price ${fmtNum(c[i])}<br><span style="color:var(--series-1)">■</span> ${D.settings.fast}-day ${fmtNum(f[i])}<br><span style="color:var(--series-2)">■</span> ${D.settings.slow}-day ${fmtNum(s[i])}${spy && spy[i] != null && spy[0] != null ? `<br><span style="color:var(--series-3)">■</span> S&amp;P 500 ${fmtPct((spy[i] / spy[0] - 1) * 100, 1)} vs stock ${fmtPct((c[i] / c[0] - 1) * 100, 1)}` : ""}`;
+    tip.innerHTML = `<b>${fmtDate(d[i])}</b><br>${cnd && o[i] != null ? `Open ${fmtNum(o[i])} · High ${fmtNum(hh[i])} · Low ${fmtNum(ll[i])}<br>Close ${fmtNum(c[i])}` : `Price ${fmtNum(c[i])}`}${vv && vv[i] != null ? ` · Vol ${fmtVol(vv[i])}` : ""}<br><span style="color:var(--series-1)">■</span> ${D.settings.fast}-day ${fmtNum(f[i])}<br><span style="color:var(--series-2)">■</span> ${D.settings.slow}-day ${fmtNum(s[i])}${spy && spy[i] != null && spy[0] != null ? `<br><span style="color:var(--series-3)">■</span> S&amp;P 500 ${fmtPct((spy[i] / spy[0] - 1) * 100, 1)} vs stock ${fmtPct((c[i] / c[0] - 1) * 100, 1)}` : ""}`;
     tip.style.display = "block";
     tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 10, e.pageX + 14) + "px"; tip.style.top = (e.pageY - 10) + "px";
   });
@@ -646,7 +771,7 @@ function init() {
   $("#tbl tbody").addEventListener("click", e => { const tr = e.target.closest("tr[data-t]"); if (tr) renderDetail(tr.dataset.t); });
   $("#detail").addEventListener("click", e => {
     const tg = e.target.closest("[data-toggle]");
-    if (tg) { if (tg.dataset.toggle === "spy") showSpy = !showSpy; else showMarks = !showMarks; renderDetail(selected); return; }
+    if (tg) { const k = tg.dataset.toggle; if (k === "spy") showSpy = !showSpy; else if (k === "candles") candles = !candles; else showMarks = !showMarks; renderDetail(selected); return; }
     const b = e.target.closest("[data-range]"); if (!b) return;
     range = +b.dataset.range; renderDetail(selected);
   });
