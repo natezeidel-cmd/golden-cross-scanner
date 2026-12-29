@@ -10,35 +10,40 @@
    "cost": 7000.0,
    "opened": "2026-12-29",
    "thesis": "Fresh death cross only 5% below its high with volume 1.6x normal: not washed out, so there's room to fall. Historically death crosses near highs kept lagging the S&P.",
-   "last_price": 458.25
+   "last_price": 458.44,
+   "stop": 526.99
   },
   "JCI": {
    "shares": 42.42381390086969,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up.",
-   "last_price": 141.43
+   "last_price": 141.6,
+   "stop": 162.64
   },
   "STT": {
    "shares": 38.06623524933384,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross 4 days ago with the gap still widening. Custody banks are rolling over; small size and I'll cover before mid-January earnings.",
-   "last_price": 157.62
+   "last_price": 157.55,
+   "stop": 181.26
   },
   "NWSA": {
    "shares": 225.8185923974407,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names.",
-   "last_price": 26.57
+   "last_price": 26.57,
+   "stop": 30.56
   },
   "UNH": {
    "shares": 14.11512294272083,
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed yesterday; still in a downtrend 23% off its high. Smallest size because it's further off its high and healthcare could rebound.",
-   "last_price": 354.23
+   "last_price": 354.31,
+   "stop": 407.36
   }
  },
  "trades": [
@@ -91,8 +96,8 @@
  "history": [
   {
    "date": "2026-12-29",
-   "value": 100000.0,
-   "spy": 735.84
+   "value": 99991.42,
+   "spy": 736.29
   }
  ],
  "notes": [
@@ -100,5 +105,8 @@
    "date": "2026-12-29",
    "text": "Market is washed out (S&P below its 200-day, only 35% of stocks above theirs), and history says death crosses in this setting usually bounce. So I'm starting small: 30% shorted across five sectors, avoiding the deeply oversold names, and keeping 70% unused to add if the market keeps weakening."
   }
- ]
+ ],
+ "fees": 0.0,
+ "borrow_fees": 0.0,
+ "borrow_charged_to": "2026-12-29"
 }
