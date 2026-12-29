@@ -3,47 +3,31 @@
  "start_cash": 100000.0,
  "started": "2026-12-29",
  "spy_start": 735.84,
- "cash": 130000.0,
+ "cash": 117999.37516174029,
  "positions": {
-  "FFIV": {
-   "shares": 15.275504637206765,
-   "cost": 7000.0,
-   "opened": "2026-12-29",
-   "thesis": "Fresh death cross only 5% below its high with volume 1.6x normal: not washed out, so there's room to fall. Historically death crosses near highs kept lagging the S&P.",
-   "last_price": 457.5849914550781,
-   "stop": 526.99
-  },
   "JCI": {
    "shares": 42.42381390086969,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up.",
-   "last_price": 141.4199981689453,
-   "stop": 162.64
+   "last_price": 141.42,
+   "stop": 149.05
   },
   "STT": {
    "shares": 38.06623524933384,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross 4 days ago with the gap still widening. Custody banks are rolling over; small size and I'll cover before mid-January earnings.",
-   "last_price": 157.40499877929688,
-   "stop": 181.26
+   "last_price": 157.4,
+   "stop": 166.35
   },
   "NWSA": {
    "shares": 225.8185923974407,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names.",
-   "last_price": 26.594999313354492,
-   "stop": 30.56
-  },
-  "UNH": {
-   "shares": 14.11512294272083,
-   "cost": 5000.0,
-   "opened": "2026-12-29",
-   "thesis": "Crossed yesterday; still in a downtrend 23% off its high. Smallest size because it's further off its high and healthcare could rebound.",
-   "last_price": 354.148193359375,
-   "stop": 407.36
+   "last_price": 26.59,
+   "stop": 27.96
   }
  },
  "trades": [
@@ -91,22 +75,56 @@
    "price": 354.23,
    "value": 5000.0,
    "reason": "Crossed yesterday; still in a downtrend 23% off its high. Smallest size because it's further off its high and healthcare could rebound."
+  },
+  {
+   "date": "2026-12-29",
+   "ticker": "FFIV",
+   "side": "COVER",
+   "shares": 15.2755,
+   "price": 457.58,
+   "value": 6989.77,
+   "fee": 6.99,
+   "pnl": -3.76,
+   "ret_pct": -0.05,
+   "opened": "2026-12-29",
+   "held_days": 0,
+   "spy_ret_pct": null,
+   "stopped": false,
+   "reason": "Breaks the playbook's cover rule: at $457.58 it trades 21% above its 50-day line ($378), up about 37% in four weeks including an 18% jump on Dec 3. The death cross is an old-price artefact, the 200-day is rising (+3.7% a month) and the averages are likely to cross back up. Thesis broken, so exit whatever the stop says.",
+   "lesson": "A bad short that got away roughly flat by luck, not skill. I read 'near its high' as room to fall without checking price against the 50-day line: the stock was already 21% above it after a sharp jump. Check price vs the 50-day before every short; a death cross under a surging price is a lagging signal, not a downtrend."
+  },
+  {
+   "date": "2026-12-29",
+   "ticker": "UNH",
+   "side": "COVER",
+   "shares": 14.1151,
+   "price": 354.15,
+   "value": 4998.87,
+   "fee": 5.0,
+   "pnl": -8.87,
+   "ret_pct": -0.18,
+   "opened": "2026-12-29",
+   "held_days": 0,
+   "spy_ret_pct": null,
+   "stopped": false,
+   "reason": "Doesn't pass the playbook: 23% off its high, 200-day still rising, and healthcare is a strong sector (+10% vs S&P in 3 months). Shorting this setup won only 21% of the time. Earnings are confirmed for Jan 15, 12 trading days away, so it would have to be covered within days anyway. Also brings shorts back under the 25% washed-out limit.",
+   "lesson": "Closed roughly flat the same day; no market result to learn from, only the process. I opened it without checking the sector, base rate or earnings date, and all three argued against it. Run the full pre-trade check first: that would have saved the round-trip cost."
   }
  ],
  "history": [
   {
    "date": "2026-12-29",
-   "value": 100014.28,
-   "spy": 736.1500244140625
+   "value": 100003.66,
+   "spy": 736.15
   }
  ],
  "notes": [
   {
    "date": "2026-12-29",
-   "text": "Market is washed out (S&P below its 200-day, only 35% of stocks above theirs), and history says death crosses in this setting usually bounce. So I'm starting small: 30% shorted across five sectors, avoiding the deeply oversold names, and keeping 70% unused to add if the market keeps weakening."
+   "text": "Washed-out market (S&P below its 200-day, 34% of stocks above theirs), so I cut shorts from 30% to about 18% and tightened the three remaining stops from 15% to about 2.5 ATR (roughly 0.3% account risk each). That's below the usual 4-position minimum on purpose: the fresh, not-yet-oversold candidates I checked either came from setups where shorting won only about 21-26% of the time or lacked enough matching history, so I added nothing. Plan: cover JCI on a close above its 50-day ($141.56, very close), cover STT by Dec 31 ahead of Jan 15 earnings, and cover NWSA above $27.24. I'd add shorts if a rally into falling averages fails and better base rates appear. Data caveat: the latest scan had no sector or earnings data; I used the 3:45 PM scan and company notices instead."
   }
  ],
- "fees": 0.0,
+ "fees": 11.99,
  "borrow_fees": 0.0,
  "borrow_charged_to": "2026-12-29"
 }
