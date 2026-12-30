@@ -191,7 +191,7 @@ h3{font:700 11px var(--mono);color:var(--c1);text-transform:uppercase;letter-spa
 .star{color:#444} .star.on,.star:hover{color:var(--c1)}
 a{color:var(--link)}
 @media (max-width:640px){header{padding:6px 10px} .tile .v{font-size:17px} main{padding:0 8px 28px}}
-.t-strong{background:#0b2447;color:#7cc4ff} .t-recovery{background:#2a1145;color:#d0a6ff} .t-weak{background:#1a1a1a;color:#8a8a8a}
+.t-best{background:#ff9f1c;color:#000} .t-strong{background:#0b2447;color:#7cc4ff} .t-recovery{background:#2a1145;color:#d0a6ff} .t-weak{background:#1a1a1a;color:#8a8a8a}
 .study td,.study th{white-space:normal}
 </style>
 </head>
@@ -226,7 +226,7 @@ a{color:var(--link)}
     <select id="idx" aria-label="Index"><option value="">All indexes</option></select>
     <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
     <label>Min price <input type="number" id="minp" min="0" step="1" style="width:80px"></label>
-    <select id="tagf" aria-label="Tag"><option value="">All tags</option><option>Strong</option><option>Recovery</option><option>Weak</option></select>
+    <select id="tagf" aria-label="Tag"><option value="">All tags</option><option value="best">Best setup</option><option>Strong</option><option>Recovery</option><option>Weak</option></select>
     <label>Min avg volume <select id="minv"><option value="0">Any</option><option value="250000">250K</option><option value="1000000">1M</option><option value="5000000">5M</option></select></label>
     <label>Market cap <select id="mcap"><option value="">Any</option><option value="large">Large (over $10B)</option><option value="mid">Mid ($2B–10B)</option><option value="small">Small (under $2B)</option></select></label>
     <label>Max P/E <input type="number" id="maxpe" min="0" step="5" style="width:70px"></label>
@@ -386,7 +386,8 @@ const TAG_HELP = {
   Recovery: "Bouncing off a deep dip. More likely to jump 20%+ ahead of the S&P 500 in 6 months (~21% vs 15%), but also more likely to badly lag it.",
   Weak: "Shallow dip, flat 50-day, price close to the 200-day. About 29% fell back below within 2 months.",
 };
-const tagChips = r => (r.tags || []).map(t => ` <span class="tag t-${t.toLowerCase()}" title="${esc(TAG_HELP[t] || "")}">${t}</span>`).join("");
+const BEST_HELP = "Strong and beating the S&P 500 over the last 3 months. The best group in a 10-year test in both 2017-21 and 2022-26 when held until the death cross: on average 5-7 points ahead of the S&P per trade, but driven by a few big winners; only about 4 in 10 trades beat the S&P. Tight stops destroyed the edge.";
+const tagChips = r => (r.best_setup ? ` <span class="tag t-best" title="${esc(BEST_HELP)}">Best setup</span>` : "") + (r.tags || []).map(t => ` <span class="tag t-${t.toLowerCase()}" title="${esc(TAG_HELP[t] || "")}">${t}</span>`).join("");
 function studyBox() {
   const row = (t, n, fb, pop, flop) => `<tr><td>${t}</td><td>${n || ""}</td><td class="num">${fb || "–"}</td><td class="num">${pop || "–"}</td><td class="num">${flop || "–"}</td></tr>`;
   return `<h3 style="margin-top:14px">10-year study: what made golden crosses pop</h3>
@@ -399,14 +400,23 @@ function studyBox() {
     ${row('<span class="tag t-weak">Weak</span>', "Shallow dip, flat 50-day, price near the 200-day", "~29%", "~10%", "")}
     ${row("All golden crosses", "", "~14%", "~15%", "~14%")}
     </tbody></table></div>
-    <p class="note">Survivorship bias (current index members only) flatters these numbers; 10 years is one market history. Full write-up: research/README.md in the repo.</p>`;
+    <h3 style="margin-top:14px">10-year test: entries, exits and filters</h3>
+    <p class="note" style="margin-top:0">105 combinations of entry (cross day, after 3 days, pullback to the 50-day), exit (6 months, death cross, close below the 50-day, trailing stop, trailing + time stop) and filter, each vs the S&P after costs, in 2017–21 and 2022–26 separately.
+    <b>None beat the S&P on a typical trade in both halves.</b> What did hold up:</p>
+    <ul class="note" style="margin-top:0">
+      <li><b>Exits matter most.</b> Holding until the death cross gave a positive <i>average</i> vs the S&P in both halves (+3 to +7 points per trade). Tight exits (a trailing stop of 3× the daily range, or selling below the 50-day) cut the winners short and lost the edge.</li>
+      <li><b>Best setup</b> (Strong and beating the S&P over 3 months) was the best filter in both halves: +5.1 and +6.6 points per trade on average, about +7 to +10 points a year of holding.</li>
+      <li>It's a <b>few big winners</b> paying for many small losers: only 33–43% of trades beat the S&P and the median trade lagged. That needs small positions, patience and wide stops.</li>
+      <li>Waiting 3 days or buying a pullback to the 50-day did <b>not</b> help: pullbacks were worse.</li>
+    </ul>
+    <p class="note">Survivorship bias (current index members only) flatters these numbers, especially averages driven by big winners; 10 years is one market history. Full write-up: research/README.md in the repo.</p>`;
 }
 function filtered() {
   const q = $("#q").value.trim().toLowerCase(), idx = $("#idx").value, sec = $("#sector").value;
   const minp = parseFloat($("#minp").value) || 0, minv = +$("#minv").value, earn = $("#earn").checked, tagf = $("#tagf").value;
   const mcap = $("#mcap").value, maxpe = parseFloat($("#maxpe").value);
   const capOk = r => !mcap || (r.market_cap != null && (mcap === "large" ? r.market_cap >= 1e10 : mcap === "mid" ? r.market_cap >= 2e9 && r.market_cap < 1e10 : r.market_cap < 2e9));
-  return rowsFor(tab).filter(r => capOk(r) && (!tagf || (r.tags || []).includes(tagf)) && (isNaN(maxpe) || (r.pe != null && r.pe > 0 && r.pe <= maxpe)) &&
+  return rowsFor(tab).filter(r => capOk(r) && (!tagf || (tagf === "best" ? r.best_setup : (r.tags || []).includes(tagf))) && (isNaN(maxpe) || (r.pe != null && r.pe > 0 && r.pe <= maxpe)) &&
     (!$("#prof").checked || r.profitable) && (!$("#div").checked || r.div_yield > 0) &&
     (!$("#upg").checked || r.upgrades_30d > 0) && (!$("#ins").checked || r.insider_buys_90d > 0) &&
     (!$("#nearhi").checked || (r.from_high_pct != null && r.from_high_pct >= -5)) &&
@@ -870,8 +880,8 @@ function renderDetail(t) {
   $("#detail").innerHTML = `<div class="panel">
     <h2>${esc(r.ticker)} <span class="sub">${esc(r.name)}</span>${tagChips(r)}</h2>
     <div class="meta">${esc(r.indexes)}${r.sector ? " · " + esc(r.sector) : ""} · ${links(r.ticker)}</div>
-    ${(r.tags || []).length ? `<div class="note" style="margin:0 0 8px">${r.tags.map(t => `<span class="tag t-${t.toLowerCase()}">${t}</span> ${esc(TAG_HELP[t])}`).join("<br>")}</div>` : ""}
-    ${r.slope50_10d != null ? `<div class="facts">${fact("50-day slope (10d)", fmtPct(r.slope50_10d, 1))}${fact("Price vs 200-day", fmtPct(r.px_vs_200, 1))}${fact("Deepest dip below", fmtPct(r.depth_below, 1))}${fact("Off 52-wk high", fmtPct(r.off_52w_high, 1))}</div>` : ""}
+    ${(r.tags || []).length || r.best_setup ? `<div class="note" style="margin:0 0 8px">${r.best_setup ? `<span class="tag t-best">Best setup</span> ${esc(BEST_HELP)}<br>` : ""}${(r.tags || []).map(t => `<span class="tag t-${t.toLowerCase()}">${t}</span> ${esc(TAG_HELP[t])}`).join("<br>")}</div>` : ""}
+    ${r.slope50_10d != null ? `<div class="facts">${fact("50-day slope (10d)", fmtPct(r.slope50_10d, 1))}${fact("Price vs 200-day", fmtPct(r.px_vs_200, 1))}${fact("Deepest dip below", fmtPct(r.depth_below, 1))}${fact("Off 52-wk high", fmtPct(r.off_52w_high, 1))}${fact("vs S&P, 3 months", fmtPct(r.rs_3m, 1))}</div>` : ""}
     <div class="facts">
       ${fact("Status", r.death ? (isA ? '<span class="tag t-warn">Approaching a death cross</span>' : '<span class="tag t-bad">Death cross</span>')
                               : isA ? '<span class="tag t-warn">Approaching</span>' : '<span class="tag t-good">Crossed</span>')}

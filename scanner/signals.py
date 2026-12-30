@@ -78,6 +78,30 @@ TAG_HELP = {
 }
 
 
+def leader(close: pd.Series, spy: pd.Series | None, tags: list[str]) -> dict:
+    """3-month performance vs the S&P 500, and the "Best setup" flag (Strong and beating the S&P).
+
+    In the 10-year entry/exit test (research/improve.py) Strong crosses that were also beating the S&P were
+    the best group in both 2017-21 and 2022-26 when held until the death cross: on average +5 to +7 points
+    ahead of the S&P per trade, but from a few big winners; only ~33-43% of trades beat it.
+    """
+    out = {"rs_3m": None, "best_setup": False}
+    c = close.dropna()
+    if spy is None or len(c) < 64:
+        return out
+    s = spy.reindex(c.index).ffill()
+    if pd.isna(s.iloc[-1]) or pd.isna(s.iloc[-64]) or not s.iloc[-64]:
+        return out
+    out["rs_3m"] = float(((c.iloc[-1] / c.iloc[-64]) / (s.iloc[-1] / s.iloc[-64]) - 1) * 100)
+    out["best_setup"] = bool("Strong" in tags and out["rs_3m"] > 0)
+    return out
+
+
+BEST_HELP = ("Strong and beating the S&P 500 over the last 3 months. The best group in a 10-year test in both "
+             "2017-21 and 2022-26 when held until the death cross: on average 5-7 points ahead of the S&P per trade, "
+             "but driven by a few big winners; only about 4 in 10 trades beat the S&P. Tight stops destroyed the edge.")
+
+
 def traits(close, fast, slow, diff, cross_date) -> dict:
     """Traits that a 10-year study of ~3,600 large-cap golden crosses found mattered (see research/README.md).
 

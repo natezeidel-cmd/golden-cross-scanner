@@ -52,9 +52,15 @@ Size from the stop, not from conviction:
 
 - **Risk per trade:** 0.75% of the account for longs, 0.6% for shorts (shorts can gap against you
   without limit). Up to 1% for an A+ setup; 0.4% for a speculative one.
-- **Stop distance:** about 2.5 × ATR (the stock's average daily range, given in the brief) beyond
-  entry, or just past a clear chart level (the 200-day, a recent swing high or low) if that's
-  tighter and sensible. Never so tight that ordinary daily noise hits it.
+- **Stop distance, longs: wide.** The 10-year entry/exit test (`research/improve.py`) found that
+  golden-cross profits come from a few big winners held for months, and that tight exits (a trailing
+  stop of 3× the daily range, or selling below the 50-day) cut those winners short and lost the edge
+  entirely. So place long stops below the trend, not inside the noise: about 3% under the 200-day
+  line, or 5 × ATR, whichever is further, capped at 25%. Wider stops mean **smaller positions** for
+  the same risk; that's the trade-off. The brief's suggested stop and size already do this.
+- **Stop distance, shorts:** about 2.5 × ATR above entry, or just past a clear level (the 50-day, a
+  recent swing high). Shorts weren't part of the exit test; losses on shorts are unlimited, so keep
+  them tight.
 - **Caps at entry:** 10% of the account per long, 7% per short. Let winners grow to 15–20% by
   rising, not by adding blindly.
 - **Volatile stocks get smaller positions automatically.** That's the point.
@@ -89,13 +95,17 @@ What makes a golden cross worth buying, in rough order of importance:
 6. **Quality and liquidity.** At least $20M a day traded and a price above $5; prefer profitable
    companies. Be very sceptical of high strength scores on tiny cheap stocks: survivorship bias
    flatters them.
-7. **Study tags** (10-year study, `research/README.md`; shown as `tags` in the brief). **Strong**
+7. **Best setup first.** Strong crosses on stocks already beating the S&P over 3 months
+   ("Best setup" in the brief) were the best group in both halves of the 10-year test: about
+   +5 to +7 points ahead of the S&P per trade on average when held to the death cross. Expect most
+   of them to lag slightly and a few to win big; size small and give them time.
+8. **Study tags** (10-year study, `research/README.md`; shown as `tags` in the brief). **Strong**
    crosses (50-day rising fast or price 8%+ above the 200-day) fell back below the 200-day only ~4%
    of the time vs 14% overall: favour them, and they suit normal stops. **Recovery** crosses (bouncing
    off a deep dip) popped more often (~21% beat the S&P by 20+ points in 6 months) but flopped more
    too: smaller size, wider stop. **Weak** crosses (shallow, flat) fell back ~29% of the time: avoid
    them unless something else is exceptional. A golden cross alone had no edge over the S&P.
-8. **Catalysts.** Analyst upgrades and insider buying add confidence; they don't replace a trend.
+9. **Catalysts.** Analyst upgrades and insider buying add confidence; they don't replace a trend.
 
 **Entry:** buying while a stock is approaching a cross gets a better price but fails more often.
 Buy approaching names at half size and add the rest when the cross confirms.
@@ -132,8 +142,10 @@ oversold and the profit is in hand.
 
 - **Stops only move in your favour.** Never widen a stop to avoid a loss. Every position always has
   one; scans close positions that hit theirs automatically.
-- **Trail winners:** after a gain of 2 × the original risk, move the stop to break-even. After that,
-  trail it about 3 ATRs behind the price, or just past the 50-day line.
+- **Trail winners loosely (longs).** After a gain of 2 × the original risk, move the stop to
+  break-even. After that, trail it just under the 200-day line, or about 6 ATRs behind the price.
+  The default exit for a golden-cross long is the **death cross** (50-day back below the 200-day),
+  the thesis breaking, or earnings risk, not a wiggle below the 50-day. Shorts: trail about 3 ATRs.
 - **Take partial profits** (a third to a half) when a position is up strongly and stretched far
   above its 50-day line, or when it has grown past 15% of the account.
 - **Time stop:** if a position has gone nowhere after 30 trading days, the thesis isn't working;

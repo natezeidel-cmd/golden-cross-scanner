@@ -30,3 +30,32 @@ It worked better in 2017–21 (median +1.2) than in 2022–26 (−4.7), when a f
 - **Procter & Gamble (PG)**: a low-volatility stock; 11 crosses, mostly shallow. The one that worked best (Sep 2018, +26% in 6 months) followed a 12% dip — the Recovery pattern.
 
 Caveats: current index members only (survivorship bias flatters returns); 10 years is one market history; past patterns may not repeat. Not investment advice.
+
+## Follow-up: entries, exits and filters (`improve.py`)
+105 combinations, each trade measured against the S&P 500 over the same days after 0.2% round-trip costs,
+in 2017–21 and 2022–26 separately (`python research/improve.py`, or run the *Research* workflow).
+
+- Entries: cross day · after the cross holds 3 days · first pullback to the 50-day within 30 days.
+- Exits: hold 6 months · death cross · close below the 50-day · trailing stop of 3× the daily range ·
+  trailing stop plus a 40-day time stop.
+- Filters: none · beating the S&P over 3 months · S&P above its 200-day · both · not Weak · Strong ·
+  Strong and beating the S&P.
+
+**No combination beat the S&P on a typical (median) trade in both halves.** What held up in both:
+
+| Finding | 2017–21 | 2022–26 |
+|---|---|---|
+| Hold to the death cross, Strong + beating the S&P ("Best setup") | avg +5.1 pts/trade, 43% beat S&P, ~180 days | avg +6.6, 33% beat, ~158 days |
+| Hold to the death cross, all crosses | avg +3.1, 41% | avg +2.8, 30% |
+| Trailing stop (3× daily range), Strong + beating the S&P | avg +0.1, 36% | avg −0.2, 35% |
+| Sell on a close below the 50-day, all crosses | avg +0.5, 36% | avg +0.4, 34% |
+| Pullback-to-50-day entry, death-cross exit, all crosses | avg +1.8, 37% | avg +0.1, 28% |
+
+- **Exits matter most.** Letting trades run to the death cross produced a positive average in both
+  halves; every tight exit gave the edge away.
+- The edge is **a few big winners** paying for many small losers (median trade negative), the classic
+  trend-following profile. It needs small positions, wide stops and patience.
+- **Strong + beating the S&P** was the best filter in both halves. Waiting 3 days didn't help; buying the
+  pullback was worse.
+- Survivorship bias inflates averages driven by big winners more than medians, so treat the averages as
+  optimistic.

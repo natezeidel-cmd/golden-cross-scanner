@@ -7,7 +7,7 @@ import io
 import pandas as pd
 
 from . import config
-from .signals import TAG_HELP
+from .signals import BEST_HELP, TAG_HELP
 
 SLOT_TITLES = {
     "pre-open": "Before the open",
@@ -26,7 +26,7 @@ td{padding:5px 8px;border-bottom:1px solid #eaecf0}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600}
 .today{background:#dcfae6;color:#067647} .soon{background:#fef0c7;color:#93370d}
-.t-strong{background:#dbeafe;color:#1e40af} .t-recovery{background:#ede9fe;color:#5b21b6} .t-weak{background:#f2f4f7;color:#667085}
+.t-best{background:#fef3c7;color:#92400e;border:1px solid #f59e0b} .t-strong{background:#dbeafe;color:#1e40af} .t-recovery{background:#ede9fe;color:#5b21b6} .t-weak{background:#f2f4f7;color:#667085}
 .warn{background:#fef3f2;border:1px solid #fecdca;padding:8px 10px;font-size:13px;border-radius:6px}
 a{color:#175cd3;text-decoration:none}
 """
@@ -36,7 +36,8 @@ def _tags(r) -> str:
     tags = r.get("tags") if hasattr(r, "get") else None
     if not isinstance(tags, (list, tuple)):
         return ""
-    return "".join(f' <span class="tag t-{t.lower()}">{t}</span>' for t in tags)
+    best = ' <span class="tag t-best">Best setup</span>' if r.get("best_setup") is True else ""
+    return best + "".join(f' <span class="tag t-{t.lower()}">{t}</span>' for t in tags)
 
 
 def _links(t: str) -> str:
@@ -123,7 +124,7 @@ def build(results: pd.DataFrame, slot: str, run_time: str, stats: dict, warnings
              'During market hours today\'s price counts as today\'s close, so intraday crosses can still reverse by 4pm.</p>']
     parts.append('<p class="note"><b>Tags</b> (from a 10-year study of ~3,600 large-cap golden crosses): '
                  + " ".join(f'<span class="tag t-{t.lower()}">{t}</span> {html.escape(h)}' for t, h in TAG_HELP.items())
-                 + '</p>')
+                 + f' <span class="tag t-best">Best setup</span> {html.escape(BEST_HELP)}</p>')
     if warnings:
         parts.append('<div class="warn">' + "<br>".join(html.escape(w) for w in warnings) + "</div>")
 
@@ -138,7 +139,7 @@ def build(results: pd.DataFrame, slot: str, run_time: str, stats: dict, warnings
 
     buf = io.StringIO()
     cols = ["ticker", "name_", "indexes", "status", "cross_date", "days_since_cross", "est_days_to_cross",
-            "price", "fast_ma", "slow_ma", "gap_pct", "gap_change_pct", "avg_volume", "date", "tags",
+            "price", "fast_ma", "slow_ma", "gap_pct", "gap_change_pct", "avg_volume", "date", "tags", "best_setup", "rs_3m",
             "slope50_10d", "px_vs_200", "depth_below", "off_52w_high"]
     both = pd.concat([crossed, approaching]).reindex(columns=cols)
     both["tags"] = both["tags"].apply(lambda t: " ".join(t) if isinstance(t, (list, tuple)) else "")

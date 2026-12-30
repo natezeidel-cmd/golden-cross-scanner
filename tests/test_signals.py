@@ -97,3 +97,15 @@ def test_traits_tags():
     assert r is not None and r["depth_below"] < -10
     assert "Recovery" in r["tags"] and "Strong" in r["tags"]
     assert "Weak" not in r["tags"]
+
+
+def test_best_setup_needs_strong_and_beating_spy():
+    import numpy as np, pandas as pd
+    from scanner import signals
+    idx = pd.bdate_range("2024-01-01", periods=300)
+    stock = pd.Series(np.linspace(50, 100, 300), idx)
+    spy = pd.Series(np.linspace(100, 110, 300), idx)
+    r = signals.leader(stock, spy, ["Strong"])
+    assert r["rs_3m"] > 0 and r["best_setup"] is True
+    assert signals.leader(stock, spy, ["Recovery"])["best_setup"] is False
+    assert signals.leader(spy, stock, ["Strong"])["best_setup"] is False

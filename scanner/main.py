@@ -73,6 +73,7 @@ def scan() -> tuple[pd.DataFrame, dict, list[str], dict]:
     log.info("scanning %d tickers", len(tickers))
 
     prices = data.history(tickers)
+    spy = prices["SPY"]["Close"].dropna() if "SPY" in prices else None
     rows, filtered, no_data = [], 0, 0
     for t in tickers:
         df = prices.get(t)
@@ -88,6 +89,7 @@ def scan() -> tuple[pd.DataFrame, dict, list[str], dict]:
             filtered += 1
             continue
         res.update(ticker=t, name_=members[t]["name"], indexes=", ".join(members[t]["indexes"]), is_watchlist=watch)
+        res.update(signals.leader(df["Close"], spy, res.get("tags") or []))
         rows.append(res)
 
     if rows:

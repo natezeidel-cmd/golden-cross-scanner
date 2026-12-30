@@ -32,7 +32,8 @@ EXTRAS = ROOT / "data" / "extras.json"
 
 RISK_PER_TRADE = {"long": 0.75, "short": 0.6}   # % of the account lost if the stop is hit
 MAX_ENTRY_PCT = {"long": 10.0, "short": 7.0}    # playbook caps at entry (the tool's hard cap is 20%)
-ATR_STOP = 2.5
+ATR_STOP = 2.5          # shorts
+LONG_ATR_STOP = 5.0     # longs: wide; tight stops destroyed the golden-cross edge in the 10-year test
 HORIZON = 60
 MIN_DOLLAR_VOL = 20e6
 
@@ -208,7 +209,11 @@ def candidates(kind: str, d: dict, equity: float, held: set, limit: int = 25) ->
         if not price or price < 5 or price * vol < MIN_DOLLAR_VOL:
             continue
         atr = _atr_pct(r.get("series"))
-        stop_dist = ATR_STOP * atr if atr else (12 if not short else 15)
+        if short:
+            stop_dist = ATR_STOP * atr if atr else 15
+        else:  # longs: below the trend, not inside the noise (10-year exit test, TRADING_PLAYBOOK.md section 3)
+            to200 = (1 - 0.97 * r["slow_ma"] / price) * 100 if r.get("slow_ma") else 0
+            stop_dist = min(25.0, max(LONG_ATR_STOP * atr if atr else 15, to200, 8.0))
         size = min(equity * RISK_PER_TRADE[kind] / stop_dist, equity * MAX_ENTRY_PCT[kind] / 100) if stop_dist else None
         if short:
             kind_code = ev_kind
@@ -231,7 +236,7 @@ def candidates(kind: str, d: dict, equity: float, held: set, limit: int = 25) ->
             "held": r["ticker"] in held, "price": price, "sector": r.get("sector"),
             "dollar_volume_m": round(price * vol / 1e6), "market_cap_b": round(r["market_cap"] / 1e9, 1) if r.get("market_cap") else None,
             "pe": r.get("pe"), "from_high_pct": r.get("from_high_pct"), "mom60_pct": r.get("mom60"),
-            "score": r.get("score"), "study_tags": r.get("tags") or [], "analyst": r.get("analyst_rating"), "upgrades_30d": r.get("upgrades_30d"),
+            "score": r.get("score"), "study_tags": (["BEST SETUP"] if r.get("best_setup") else []) + (r.get("tags") or []), "rs_3m_vs_spy": r.get("rs_3m"), "analyst": r.get("analyst_rating"), "upgrades_30d": r.get("upgrades_30d"),
             "insider_buys_90d": r.get("insider_buys_90d"),
             "earnings": earn, "earnings_in_days": _days_to(earn),
             "atr_pct": round(atr, 2) if atr else None,
@@ -285,7 +290,8 @@ def _print(rep: dict) -> None:
         print("Recent lessons:", " | ".join(A["recent_lessons"]))
     if A["recent_notes"]:
         print("Recent notes:", " | ".join(A["recent_notes"]))
-    print(f"\nCANDIDATES (size risks {rep['rules']['risk_per_trade_pct']}% at a {rep['rules']['stop_atr_multiple']}-ATR stop, "
+    print(f"\nCANDIDATES (size risks {rep['rules']['risk_per_trade_pct']}% at "
+          f"{'a ' + str(rep['rules']['stop_atr_multiple']) + '-ATR stop' if rep['book'] == 'short' else 'a wide stop (5 ATR or 3% under the 200-day, 8-25%)'}, "
           f"capped at {rep['rules']['max_entry_pct']}%; base rate = past same-setup signals, 3 months, after costs):")
     for c in rep["candidates"]:
         b = c["base_rate_3m"] or {}

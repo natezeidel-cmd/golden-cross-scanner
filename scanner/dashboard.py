@@ -464,6 +464,7 @@ def build(results: pd.DataFrame, prices: dict[str, pd.DataFrame], stats: dict, w
             "tags": list(r.tags) if isinstance(r.get("tags"), (list, tuple)) else [],
             "slope50_10d": _num(r.get("slope50_10d")), "px_vs_200": _num(r.get("px_vs_200")),
             "depth_below": _num(r.get("depth_below")), "off_52w_high": _num(r.get("off_52w_high")),
+            "rs_3m": _num(r.get("rs_3m"), 1), "best_setup": bool(r.get("best_setup") is True),
             "from_high_pct": from_high,
             "market_cap": ex.get("market_cap"), "pe": ex.get("pe"), "forward_pe": ex.get("forward_pe"),
             "div_yield": ex.get("div_yield"), "profitable": ex.get("profitable"),
