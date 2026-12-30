@@ -2,22 +2,14 @@
  "start_cash": 100000.0,
  "started": "2026-12-29",
  "spy_start": 735.15,
- "cash": 41012.437546,
+ "cash": 45928.67688491043,
  "positions": {
-  "SPY": {
-   "shares": 13.602666122560022,
-   "cost": 10000.0,
-   "opened": "2026-12-29",
-   "thesis": "Core market exposure so the account isn't left behind if the index recovers. Kept small because SPY is just under its 200-day average and only 34% of stocks are above theirs.",
-   "last_price": 730.0900268554688,
-   "stop": 681.0
-  },
   "XLV": {
    "shares": 55.001002313030064,
    "cost": 9987.082,
    "opened": "2026-12-29",
    "thesis": "Strongest sector trend on the board: healthcare's 50-day average is 11% above its 200-day, and the sector is defensive. Largest position; sell if it breaks its 200-day.",
-   "last_price": 180.8300018310547,
+   "last_price": 180.83,
    "stop": 168.5
   },
   "XLF": {
@@ -25,7 +17,7 @@
    "cost": 9000.0,
    "opened": "2026-12-29",
    "thesis": "Financials are holding above a 200-day average they lead by about 3%, unlike the tech and industrials ETFs. Adds cyclical exposure in a sector whose trend is intact.",
-   "last_price": 55.52000045776367,
+   "last_price": 55.52,
    "stop": 51.9
   },
   "XLP": {
@@ -33,7 +25,7 @@
    "cost": 8000.0,
    "opened": "2026-12-29",
    "thesis": "Staples' 50-day average is 5% above its 200-day and the sector tends to fall less in weak markets. A defensive holding while breadth is poor.",
-   "last_price": 88.30000305175781,
+   "last_price": 88.3,
    "stop": 82.9
   },
   "XLE": {
@@ -41,7 +33,7 @@
    "cost": 7000.0,
    "opened": "2026-12-29",
    "thesis": "Energy is in an uptrend (50-day 4.6% above 200-day) and rose 1.1% on a day SPY fell 0.5%. Adds diversification from the rest of the book.",
-   "last_price": 62.69499969482422,
+   "last_price": 62.69,
    "stop": 56.5
   },
   "NOC": {
@@ -49,7 +41,7 @@
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Defense stock at about 18x earnings, up 15% over roughly three months, about to make a golden cross and still 25% below its high. Sized small ahead of Jan 26 earnings.",
-   "last_price": 587.3900146484375,
+   "last_price": 587.39,
    "stop": 540.0
   },
   "VZ": {
@@ -57,7 +49,7 @@
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Under 10x forward earnings with a 5.5% dividend yield, near its high and about to make a golden cross. Kept small as it is up 8% in a month and reports Jan 28.",
-   "last_price": 51.2599983215332,
+   "last_price": 51.26,
    "stop": 46.2
   },
   "FDX": {
@@ -65,8 +57,17 @@
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Fresh golden cross at 15x forward earnings, with 13% upside to the average analyst target. Small position in a cyclical name; earnings Feb 2.",
-   "last_price": 311.1300048828125,
+   "last_price": 311.13,
    "stop": 288.0
+  },
+  "MCD": {
+   "shares": 17.3238167833137,
+   "cost": 5000.0,
+   "opened": "2026-12-30",
+   "thesis": "Setup: golden cross today, tagged Best setup/Strong/Recovery, beating the S&P by 30 points over 3 months, 15.5% below its high; base rate is modest (similar signals averaged +1.1 points vs the S&P over 3 months but beat it only 42% of the time). Fit: low-volatility (ATR 1.4%), $1.1B a day traded, first consumer discretionary holding (sector +12 points vs the S&P); funded by half of the SPY sale, so exposure still falls in a washed-out market. Risk: stop 265.53, about 3% under the 200-day (-8%), about 0.4% of the account; sized about half the suggested $9,300 because of the regime and the sharp run-up. Earnings Feb 11, 43 days away. Exit on a death cross, the stop or a broken thesis; break-even stop after a gain of 2x the risk.",
+   "spy_open": 730.09,
+   "last_price": 288.62,
+   "stop": 265.53
   }
  },
  "trades": [
@@ -158,6 +159,34 @@
    "stopped": false,
    "reason": "Rule trim, not a change of view: XLV was 14% of the account against the playbook's 10% cap at entry, and the book was 63% invested against a 60% ceiling in a washed-out market. Cutting to 10% fixes both with one trade. The rest stays: the 50-day is 11% above the 200-day and healthcare leads the S&P by 10 points over 3 months. Exit below the new stop at 168.50 or if the 200-day breaks.",
    "lesson": "Sizing error, not a stock call: I sized the first-day position by conviction (14%, risking 1.7% to a flat 12% stop) instead of from the stop. The trim came the same day at almost the entry price, so the result is just costs and says nothing about the thesis. Next time work out size from the stop and the 10% cap before buying."
+  },
+  {
+   "date": "2026-12-30",
+   "ticker": "SPY",
+   "side": "SELL",
+   "shares": 13.6027,
+   "price": 730.09,
+   "value": 9931.17,
+   "fee": 9.93,
+   "pnl": -88.76,
+   "ret_pct": -0.89,
+   "opened": "2026-12-29",
+   "held_days": 1,
+   "spy_ret_pct": null,
+   "stopped": false,
+   "reason": "Regime step-down following yesterday's plan: the S&P is below its 50-day and its 200-day (about 738), breadth slipped from 34% to 32.3% of stocks above their 200-day (-6.3 points in a month), and the book was at 59%, the top of a 30-60% range that should lean low while breadth falls. SPY is the ETF I hold with the weakest trend and brings the lagging tech sector (-11 points vs the S&P over 3 months). Early, after one day, and it could whipsaw; I'd buy it back if the S&P reclaims its 200-day with breadth rising.",
+   "lesson": "A small loss (-0.9% after costs) in one day, the same as the index itself, so nothing learned about stock picking. The mistake was the entry: I bought a fund already below its 200-day while breadth was falling, so the rule that sold it today was already true when I bought. Next time set exposure from the regime before buying, and don't own the index just for fear of missing a rebound."
+  },
+  {
+   "date": "2026-12-30",
+   "ticker": "MCD",
+   "side": "BUY",
+   "shares": 17.3238,
+   "price": 288.62,
+   "value": 5000.0,
+   "fee": 5.0,
+   "stop": 265.53,
+   "reason": "Setup: golden cross today, tagged Best setup/Strong/Recovery, beating the S&P by 30 points over 3 months, 15.5% below its high; base rate is modest (similar signals averaged +1.1 points vs the S&P over 3 months but beat it only 42% of the time). Fit: low-volatility (ATR 1.4%), $1.1B a day traded, first consumer discretionary holding (sector +12 points vs the S&P); funded by half of the SPY sale, so exposure still falls in a washed-out market. Risk: stop 265.53, about 3% under the 200-day (-8%), about 0.4% of the account; sized about half the suggested $9,300 because of the regime and the sharp run-up. Earnings Feb 11, 43 days away. Exit on a death cross, the stop or a broken thesis; break-even stop after a gain of 2x the risk."
   }
  ],
  "history": [
@@ -168,16 +197,20 @@
   },
   {
    "date": "2026-12-30",
-   "value": 99682.46,
-   "spy": 730.0900268554688
+   "value": 99666.97,
+   "spy": 730.09
   }
  ],
  "notes": [
   {
    "date": "2026-12-29",
    "text": "Second look on day one, now against the playbook: the market is washed-out (S&P just under its 200-day, 34% of stocks above theirs and falling), so I trimmed healthcare from 14% to 10%, taking the book to about 59% invested, inside the 30-60% range. I replaced the flat 12% stops with tighter ones, most of them just under each holding's December low, so no position risks more than about 0.75% of the account. No new buys: the book is at the top of its range, and none of the listed setups has beaten the S&P more than 42% of the time. I'd add if the S&P reclaims its 200-day (about 738) with breadth rising, and cut toward 40% if it rolls over and breadth keeps falling."
+  },
+  {
+   "date": "2026-12-30",
+   "text": "Washed-out market with breadth still falling (32.3% of stocks above their 200-day), so I took one step down from 59% to about 54% invested: sold SPY, which is below both its averages, and put half the money into McDonald's, a fresh Best setup in a leading sector. The other seven holdings and their stops are unchanged after two days; I'm not widening the tighter stops, so some may exit early. I'd add if the S&P reclaims its 200-day (about 738) with breadth rising, and step down toward 40% if breadth falls below about 30% or the sector ETFs start losing their 200-days."
   }
  ],
  "kind": "long",
- "fees": 4.02
+ "fees": 18.95
 }
