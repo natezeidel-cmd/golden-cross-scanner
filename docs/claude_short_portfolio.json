@@ -3,30 +3,22 @@
  "start_cash": 100000.0,
  "started": "2026-12-29",
  "spy_start": 735.84,
- "cash": 117997.8957096855,
+ "cash": 112056.29197919444,
  "positions": {
   "JCI": {
    "shares": 42.42381390086969,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up.",
-   "last_price": 140.88999938964844,
+   "last_price": 140.89,
    "stop": 149.05
-  },
-  "STT": {
-   "shares": 38.06623524933384,
-   "cost": 6000.0,
-   "opened": "2026-12-29",
-   "thesis": "Death cross 4 days ago with the gap still widening. Custody banks are rolling over; small size and I'll cover before mid-January earnings.",
-   "last_price": 155.93499755859375,
-   "stop": 166.35
   },
   "NWSA": {
    "shares": 225.8185923974407,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names.",
-   "last_price": 26.420000076293945,
+   "last_price": 26.42,
    "stop": 27.96
   }
  },
@@ -109,6 +101,23 @@
    "stopped": false,
    "reason": "Doesn't pass the playbook: 23% off its high, 200-day still rising, and healthcare is a strong sector (+10% vs S&P in 3 months). Shorting this setup won only 21% of the time. Earnings are confirmed for Jan 15, 12 trading days away, so it would have to be covered within days anyway. Also brings shorts back under the 25% washed-out limit.",
    "lesson": "Closed roughly flat the same day; no market result to learn from, only the process. I opened it without checking the sector, base rate or earnings date, and all three argued against it. Run the full pre-trade check first: that would have saved the round-trip cost."
+  },
+  {
+   "date": "2026-12-30",
+   "ticker": "STT",
+   "side": "COVER",
+   "shares": 38.0662,
+   "price": 155.93,
+   "value": 5935.67,
+   "fee": 5.94,
+   "pnl": 52.4,
+   "ret_pct": 0.87,
+   "opened": "2026-12-29",
+   "held_days": 1,
+   "spy_ret_pct": null,
+   "stopped": false,
+   "reason": "Planned exit ahead of the Jan 15 report: that is 11 trading days away, so tomorrow it enters the playbook's 10-day no-hold window. The setup is also below par: 200-day still rising (+1.9%), 20% off its high, Financials 8 points ahead of the S&P over 3 months. Small gain taken; the risk of an earnings gap or squeeze isn't worth one more day.",
+   "lesson": "Up about 1% in a day while the S&P fell about 0.8%, so most of it was the market, not stock-picking. The entry was flawed: earnings were only 12 trading days away, which left almost no time for the thesis to work, and the 200-day was still rising in a strong sector. Only open a short with at least 25 trading days before earnings, and require a flat or falling 200-day."
   }
  ],
  "history": [
@@ -119,17 +128,21 @@
   },
   {
    "date": "2026-12-30",
-   "value": 100118.82,
-   "spy": 730.0900268554688
+   "value": 100113.07,
+   "spy": 730.09
   }
  ],
  "notes": [
   {
    "date": "2026-12-29",
    "text": "Washed-out market (S&P below its 200-day, 34% of stocks above theirs), so I cut shorts from 30% to about 18% and tightened the three remaining stops from 15% to about 2.5 ATR (roughly 0.3% account risk each). That's below the usual 4-position minimum on purpose: the fresh, not-yet-oversold candidates I checked either came from setups where shorting won only about 21-26% of the time or lacked enough matching history, so I added nothing. Plan: cover JCI on a close above its 50-day ($141.56, very close), cover STT by Dec 31 ahead of Jan 15 earnings, and cover NWSA above $27.24. I'd add shorts if a rally into falling averages fails and better base rates appear. Data caveat: the latest scan had no sector or earnings data; I used the 3:45 PM scan and company notices instead."
+  },
+  {
+   "date": "2026-12-30",
+   "text": "Still washed-out: S&P below its 50- and 200-day lines and only 32% of stocks above their 200-day, down 6 points in a month, so I stay near the low end of the 10-25% range with about 12% short in JCI and NWSA. That is under the 4-position minimum on purpose: of today's fresh crosses, Cigna had a falling 200-day but healthcare leads and that setup won only 21% of the time for shorts; TotalEnergies had the best base rate (47%) but still lost on average, with a rising 200-day in a firm sector. Plan: cover JCI on a close above its 50-day ($141.42, less than 0.5% away) and NWSA above $27.17; NWSA is the weaker hold, as its 200-day is still rising. I'd add if breadth recovers above 35% with the S&P still below its 200-day, or if a lagging-sector stock with a falling 200-day fails at its 50-day line."
   }
  ],
- "fees": 13.47,
+ "fees": 19.41,
  "borrow_fees": 1.48,
  "borrow_charged_to": "2026-12-30"
 }
