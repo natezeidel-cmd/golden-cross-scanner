@@ -10,7 +10,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up.",
-   "last_price": 141.21,
+   "last_price": 140.66,
    "stop": 149.05
   },
   "STT": {
@@ -18,7 +18,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross 4 days ago with the gap still widening. Custody banks are rolling over; small size and I'll cover before mid-January earnings.",
-   "last_price": 156.2,
+   "last_price": 155.88,
    "stop": 166.35
   },
   "NWSA": {
@@ -26,7 +26,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names.",
-   "last_price": 26.44,
+   "last_price": 26.33,
    "stop": 27.96
   }
  },
@@ -119,8 +119,8 @@
   },
   {
    "date": "2026-12-30",
-   "value": 100090.64,
-   "spy": 733.65
+   "value": 100150.99,
+   "spy": 731.31
   }
  ],
  "notes": [
