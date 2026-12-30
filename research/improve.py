@@ -90,9 +90,25 @@ def main() -> None:
                         trail_t = m
                     if trail is not None and trail_t is not None:
                         break
+                death = exits["death cross"]
+                for tgt in (10, 15, 20, 30):
+                    hit = next((m for m in range(k + 1, death + 1) if a[m] >= a[k] * (1 + tgt / 100)), None)
+                    exits[f"take +{tgt}% (else death cross)"] = hit or death
+                    exits[f"half at +{tgt}%, rest at death cross"] = ("half", hit, death)
                 exits["trailing stop"] = trail or end
                 exits["trailing + time stop"] = trail_t or end
                 for xname, m in exits.items():
+                    if isinstance(m, tuple):  # half off at the target, the rest at the death cross
+                        _, hit, death = m
+                        if death == end and end == n - 1 and death - k < 126:
+                            continue
+                        h = hit if hit is not None else death
+                        ret = 0.5 * (a[h] / a[k] - 1) * 100 + 0.5 * (a[death] / a[k] - 1) * 100 - COST
+                        sret = 0.5 * (sa[h] / sa[k] - 1) * 100 + 0.5 * (sa[death] / sa[k] - 1) * 100
+                        m = round((h + death) / 2)
+                        trades.append((t, dates[k], ename, xname, ret, ret - sret, m - k, rs > 0, bool(su[k]),
+                                       strong, recov, weak))
+                        continue
                     if m is None or (m == end and end == n - 1 and m - k < 126):
                         continue  # trade still open at the end of the data
                     ret = (a[m] / a[k] - 1) * 100 - COST
