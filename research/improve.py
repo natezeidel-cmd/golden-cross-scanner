@@ -153,7 +153,7 @@ def main() -> None:
         lines.append(f"| {'✓' if r.both_halves else ''} | {r.entry} | {r.exit} | {r['filter']} | {fmt(r['2017-21'])} | {fmt(r['2022-26'])} |")
     md = "\n".join(lines)
     open(f"{OUT}/improve.md", "w").write(md)
-    print(md[:20000])
+    print(md)
     R.to_json(f"{OUT}/improve.json", orient="records", default_handler=str)
 
 
