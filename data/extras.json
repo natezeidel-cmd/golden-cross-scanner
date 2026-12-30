@@ -65,6 +65,10 @@
 "earnings": "2027-02-03",
 "sector": "Real Estate"
 },
+"BN.TO": {
+"earnings": "2027-02-11",
+"sector": "Financial Services"
+},
 "BRX": {
 "earnings": "2027-02-03",
 "sector": "Real Estate"
@@ -166,6 +170,10 @@
 "GPK": {
 "earnings": "2027-02-09",
 "sector": "Consumer Cyclical"
+},
+"GSL": {
+"earnings": "2027-03-04",
+"sector": "Industrials"
 },
 "H.TO": {
 "earnings": "2027-02-12",
