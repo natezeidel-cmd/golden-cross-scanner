@@ -59,3 +59,21 @@ in 2017–21 and 2022–26 separately (`python research/improve.py`, or run the 
   pullback was worse.
 - Survivorship bias inflates averages driven by big winners more than medians, so treat the averages as
   optimistic.
+
+## Follow-up: taking profit at a target
+Same test, Best setup crosses (Strong + beating the S&P), bought on the cross day; per trade vs the S&P after costs.
+
+| Exit | 2017–21 avg | beat S&P | 2022–26 avg | beat S&P |
+|---|---|---|---|---|
+| **Hold all to the death cross** | **+5.1** | 43% | **+6.6** | 33% |
+| Sell all at +10% (else death cross) | −0.7 | 66% | −1.4 | 59% |
+| Sell all at +15% | −0.1 | 61% | −1.5 | 53% |
+| Sell all at +20% | +0.6 | 57% | −1.5 | 49% |
+| Sell all at +30% | +1.4 | 51% | −2.1 | 40% |
+| Half at +10%, rest to the death cross | +2.2 | 51% | +2.2 | 38% |
+| Half at +20%, rest to the death cross | +2.9 | 51% | +2.2 | 41% |
+| Half at +30%, rest to the death cross | +3.2 | 49% | +2.1 | 38% |
+
+Taking profit wins more often (up to two trades in three) but **loses money against the S&P on average**,
+because the occasional stock that keeps running for months is what pays for the rest. Selling half is a
+middle ground: about half the profit of holding, with a better hit rate.

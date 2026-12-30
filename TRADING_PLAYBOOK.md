@@ -146,8 +146,10 @@ oversold and the profit is in hand.
   break-even. After that, trail it just under the 200-day line, or about 6 ATRs behind the price.
   The default exit for a golden-cross long is the **death cross** (50-day back below the 200-day),
   the thesis breaking, or earnings risk, not a wiggle below the 50-day. Shorts: trail about 3 ATRs.
-- **Take partial profits** (a third to a half) when a position is up strongly and stretched far
-  above its 50-day line, or when it has grown past 15% of the account.
+- **Don't take profits just because a stock popped.** In the 10-year test, selling golden-cross
+  winners at +10–30% won more often but trailed the S&P on average; holding to the death cross made
+  roughly twice as much as selling half. Trim only to control risk: when a position has grown past
+  15% of the account, or before earnings with no cushion.
 - **Time stop:** if a position has gone nowhere after 30 trading days, the thesis isn't working;
   free the capital.
 - **Earnings:** within 5 trading days of a report, cut to half size or close, unless the position
