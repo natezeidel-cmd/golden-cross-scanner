@@ -82,3 +82,18 @@ def test_name_matching():
             "GOOGL": "Alphabet Inc. - Class A Common Stock", "GOOG": "Alphabet Inc. - Class C Capital Stock"}
     m = _match_names(["Apple", "Disney", "AMD", "Alphabet"], pool)
     assert set(m) == {"AAPL", "DIS", "AMD", "GOOGL", "GOOG"}
+
+
+def test_traits_tags():
+    import numpy as np, pandas as pd
+    from scanner import signals
+    idx = pd.bdate_range("2024-01-01", periods=400)
+    # deep slump then sharp recovery: should be tagged Recovery and Strong once it crosses
+    p = pd.Series(np.concatenate([np.linspace(100, 60, 250), np.linspace(60, 120, 150)]), idx)
+    diff = p.rolling(50).mean() - p.rolling(200).mean()
+    cross = int(np.where((diff > 0) & (diff.shift(1) <= 0))[0][0])
+    r = signals.analyze(p.iloc[:cross + 3])
+    assert r["status"] == "crossed"
+    assert r is not None and r["depth_below"] < -10
+    assert "Recovery" in r["tags"] and "Strong" in r["tags"]
+    assert "Weak" not in r["tags"]

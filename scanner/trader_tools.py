@@ -231,7 +231,7 @@ def candidates(kind: str, d: dict, equity: float, held: set, limit: int = 25) ->
             "held": r["ticker"] in held, "price": price, "sector": r.get("sector"),
             "dollar_volume_m": round(price * vol / 1e6), "market_cap_b": round(r["market_cap"] / 1e9, 1) if r.get("market_cap") else None,
             "pe": r.get("pe"), "from_high_pct": r.get("from_high_pct"), "mom60_pct": r.get("mom60"),
-            "score": r.get("score"), "analyst": r.get("analyst_rating"), "upgrades_30d": r.get("upgrades_30d"),
+            "score": r.get("score"), "study_tags": r.get("tags") or [], "analyst": r.get("analyst_rating"), "upgrades_30d": r.get("upgrades_30d"),
             "insider_buys_90d": r.get("insider_buys_90d"),
             "earnings": earn, "earnings_in_days": _days_to(earn),
             "atr_pct": round(atr, 2) if atr else None,
@@ -294,7 +294,7 @@ def _print(rep: dict) -> None:
         when = (f"crossed {c['days_since_cross']}d ago" if c["status"] == "crossed" else f"~{c['est_days_to_cross']}d to cross")
         print(f"  {c['ticker']:6} {'[HELD] ' if c['held'] else ''}{c['name']} · {c['sector'] or '?'} · {when} · ${c['price']} · "
               f"${c['dollar_volume_m']}M/day · cap {c['market_cap_b']}B · P/E {c['pe']} · {c['from_high_pct']}% from high · "
-              f"score {c['score']} · ATR {c['atr_pct']}% · stop {c['suggested_stop']} · size ${c['suggested_size'] or 0:,.0f} · "
+              f"score {c['score']} · tags {'/'.join(c['study_tags']) or '-'} · ATR {c['atr_pct']}% · stop {c['suggested_stop']} · size ${c['suggested_size'] or 0:,.0f} · "
               f"earnings {c['earnings'] or '?'}{' (' + str(c['earnings_in_days']) + 'd)' if c['earnings_in_days'] is not None else ''} · "
               f"base rate n={b.get('n')} {side}")
         if c["headlines"]:

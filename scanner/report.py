@@ -7,6 +7,7 @@ import io
 import pandas as pd
 
 from . import config
+from .signals import TAG_HELP
 
 SLOT_TITLES = {
     "pre-open": "Before the open",
@@ -25,9 +26,17 @@ td{padding:5px 8px;border-bottom:1px solid #eaecf0}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600}
 .today{background:#dcfae6;color:#067647} .soon{background:#fef0c7;color:#93370d}
+.t-strong{background:#dbeafe;color:#1e40af} .t-recovery{background:#ede9fe;color:#5b21b6} .t-weak{background:#f2f4f7;color:#667085}
 .warn{background:#fef3f2;border:1px solid #fecdca;padding:8px 10px;font-size:13px;border-radius:6px}
 a{color:#175cd3;text-decoration:none}
 """
+
+
+def _tags(r) -> str:
+    tags = r.get("tags") if hasattr(r, "get") else None
+    if not isinstance(tags, (list, tuple)):
+        return ""
+    return "".join(f' <span class="tag t-{t.lower()}">{t}</span>' for t in tags)
 
 
 def _links(t: str) -> str:
@@ -51,7 +60,7 @@ def _crossed_table(df: pd.DataFrame, limit: int) -> str:
     for _, r in df.head(limit).iterrows():
         tag = '<span class="tag today">today</span>' if r.days_since_cross == 0 else f"{int(r.days_since_cross)}d ago"
         rows.append(
-            f"<tr><td>{_links(r.ticker)}</td><td>{html.escape(str(r.name_)[:40])}</td>"
+            f"<tr><td>{_links(r.ticker)}{_tags(r)}</td><td>{html.escape(str(r.name_)[:40])}</td>"
             f"<td>{html.escape(r.indexes)}</td><td>{r.cross_date}</td><td>{tag}</td>"
             f"<td class=num>{r.price:,.2f}</td><td class=num>+{r.gap_pct:.2f}%</td>"
             f"<td class=num>{_fmt_vol(r.avg_volume)}</td></tr>"
@@ -70,7 +79,7 @@ def _approach_table(df: pd.DataFrame, limit: int) -> str:
         else:
             est_s = f"~{est:.0f}d"
         rows.append(
-            f"<tr><td>{_links(r.ticker)}</td><td>{html.escape(str(r.name_)[:40])}</td>"
+            f"<tr><td>{_links(r.ticker)}{_tags(r)}</td><td>{html.escape(str(r.name_)[:40])}</td>"
             f"<td>{html.escape(r.indexes)}</td><td class=num>{r.gap_pct:.2f}%</td>"
             f"<td class=num>+{r.gap_change_pct:.2f}%</td><td>{est_s}</td>"
             f"<td class=num>{r.price:,.2f}</td><td class=num>{_fmt_vol(r.avg_volume)}</td></tr>"
@@ -112,6 +121,9 @@ def build(results: pd.DataFrame, slot: str, run_time: str, stats: dict, warnings
              f'Approaching = within {config.APPROACH_PCT:g}% and the gap narrowing over {config.TREND_DAYS} days. '
              f'Recent = crossed within {config.RECENT_DAYS} trading days. '
              'During market hours today\'s price counts as today\'s close, so intraday crosses can still reverse by 4pm.</p>']
+    parts.append('<p class="note"><b>Tags</b> (from a 10-year study of ~3,600 large-cap golden crosses): '
+                 + " ".join(f'<span class="tag t-{t.lower()}">{t}</span> {html.escape(h)}' for t, h in TAG_HELP.items())
+                 + '</p>')
     if warnings:
         parts.append('<div class="warn">' + "<br>".join(html.escape(w) for w in warnings) + "</div>")
 
@@ -126,6 +138,9 @@ def build(results: pd.DataFrame, slot: str, run_time: str, stats: dict, warnings
 
     buf = io.StringIO()
     cols = ["ticker", "name_", "indexes", "status", "cross_date", "days_since_cross", "est_days_to_cross",
-            "price", "fast_ma", "slow_ma", "gap_pct", "gap_change_pct", "avg_volume", "date"]
-    pd.concat([crossed, approaching])[cols].rename(columns={"name_": "name"}).round(4).to_csv(buf, index=False)
+            "price", "fast_ma", "slow_ma", "gap_pct", "gap_change_pct", "avg_volume", "date", "tags",
+            "slope50_10d", "px_vs_200", "depth_below", "off_52w_high"]
+    both = pd.concat([crossed, approaching]).reindex(columns=cols)
+    both["tags"] = both["tags"].apply(lambda t: " ".join(t) if isinstance(t, (list, tuple)) else "")
+    both.rename(columns={"name_": "name"}).round(4).to_csv(buf, index=False)
     return subject, "".join(parts), buf.getvalue().encode()

@@ -89,7 +89,13 @@ What makes a golden cross worth buying, in rough order of importance:
 6. **Quality and liquidity.** At least $20M a day traded and a price above $5; prefer profitable
    companies. Be very sceptical of high strength scores on tiny cheap stocks: survivorship bias
    flatters them.
-7. **Catalysts.** Analyst upgrades and insider buying add confidence; they don't replace a trend.
+7. **Study tags** (10-year study, `research/README.md`; shown as `tags` in the brief). **Strong**
+   crosses (50-day rising fast or price 8%+ above the 200-day) fell back below the 200-day only ~4%
+   of the time vs 14% overall: favour them, and they suit normal stops. **Recovery** crosses (bouncing
+   off a deep dip) popped more often (~21% beat the S&P by 20+ points in 6 months) but flopped more
+   too: smaller size, wider stop. **Weak** crosses (shallow, flat) fell back ~29% of the time: avoid
+   them unless something else is exceptional. A golden cross alone had no edge over the S&P.
+8. **Catalysts.** Analyst upgrades and insider buying add confidence; they don't replace a trend.
 
 **Entry:** buying while a stock is approaching a cross gets a better price but fails more often.
 Buy approaching names at half size and add the rest when the cross confirms.

@@ -65,4 +65,50 @@ def analyze(close: pd.Series, volume: pd.Series | None = None) -> dict | None:
     elif abs(gap_pct) <= config.APPROACH_PCT and rate > 0:
         result["status"] = "approaching"
         result["est_days_to_cross"] = -d / rate
+    result.update(traits(close, fast, slow, diff, result["cross_date"]))
     return result
+
+
+TAG_HELP = {
+    "Strong": "50-day rising fast or price 8%+ above the 200-day. In 10 years of large caps only ~4% of these "
+              "fell back below within 2 months, vs 14% of all golden crosses.",
+    "Recovery": "Bouncing off a deep dip. More likely to jump 20%+ ahead of the S&P 500 in 6 months (~21% vs 15%), "
+                "but also more likely to badly lag it.",
+    "Weak": "Shallow dip, flat 50-day, price close to the 200-day. About 29% fell back below within 2 months.",
+}
+
+
+def traits(close, fast, slow, diff, cross_date) -> dict:
+    """Traits that a 10-year study of ~3,600 large-cap golden crosses found mattered (see research/README.md).
+
+    Strong   - 50-day rising fast (>=2.7% in 10 days) or price >=8% above the 200-day: false crosses
+               (falling back below within 40 days) drop from about 14% to 4%.
+    Recovery - the 50-day sank >=10% below the 200-day first, or price is >=15% under its 52-week high:
+               the chance of beating the S&P 500 by 20+ points in 6 months rises from ~15% to ~21%,
+               but so does the chance of lagging it by 20+.
+    Weak     - shallow dip, flat 50-day, price close to the 200-day: about 29% are false crosses.
+    """
+    out = {"slope50_10d": None, "px_vs_200": None, "off_52w_high": None, "depth_below": None, "tags": []}
+    if len(fast.dropna()) < 11:
+        return out
+    price, f, s = float(close.iloc[-1]), float(fast.iloc[-1]), float(slow.iloc[-1])
+    out["slope50_10d"] = (f / float(fast.iloc[-11]) - 1) * 100
+    out["px_vs_200"] = (price / s - 1) * 100
+    out["off_52w_high"] = (price / float(close.iloc[-252:].max()) - 1) * 100
+    # Deepest the 50-day got below the 200-day in the stretch before the cross (or the current stretch).
+    gap = diff / slow.reindex(diff.index)
+    end = gap.index.get_loc(pd.Timestamp(cross_date)) if cross_date else len(gap)
+    i = end - 1
+    while i >= 0 and gap.iloc[i] <= 0:
+        i -= 1
+    seg = gap.iloc[i + 1:end]
+    out["depth_below"] = float(seg.min()) * 100 if len(seg) else 0.0
+    strong = out["slope50_10d"] >= 2.7 or out["px_vs_200"] >= 8
+    recovery = out["depth_below"] <= -10 or out["off_52w_high"] <= -15
+    if strong:
+        out["tags"].append("Strong")
+    if recovery:
+        out["tags"].append("Recovery")
+    if not strong and not recovery and out["depth_below"] > -5 and out["slope50_10d"] < 1.9:
+        out["tags"].append("Weak")
+    return out
