@@ -73,7 +73,10 @@
 "earnings": "2027-01-06",
 "sector": "Consumer Defensive"
 },
-"CARG": {},
+"CARG": {
+"earnings": "2027-02-18",
+"sector": "Communication Services"
+},
 "CBIO": {
 "sector": "Healthcare"
 },
@@ -231,6 +234,10 @@
 "earnings": "2027-02-24",
 "sector": "Healthcare"
 },
+"NCLH": {
+"earnings": "2027-03-01",
+"sector": "Consumer Cyclical"
+},
 "NGG": {
 "earnings": "2027-05-13",
 "sector": "Utilities"
@@ -307,6 +314,10 @@
 "earnings": "2027-03-11",
 "sector": "Financial Services"
 },
+"RXST": {
+"earnings": "2027-02-24",
+"sector": "Healthcare"
+},
 "SHAK": {
 "earnings": "2027-02-25",
 "sector": "Consumer Cyclical"
@@ -373,6 +384,10 @@
 "UDR": {
 "earnings": "2027-02-10",
 "sector": "Real Estate"
+},
+"VANI": {
+"earnings": "2027-03-25",
+"sector": "Healthcare"
 },
 "VLRS": {
 "earnings": "2027-02-23",

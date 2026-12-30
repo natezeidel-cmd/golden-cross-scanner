@@ -3,14 +3,14 @@
  "start_cash": 100000.0,
  "started": "2026-12-29",
  "spy_start": 735.84,
- "cash": 117999.37516174029,
+ "cash": 117997.8957096855,
  "positions": {
   "JCI": {
    "shares": 42.42381390086969,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up.",
-   "last_price": 141.42,
+   "last_price": 141.5,
    "stop": 149.05
   },
   "STT": {
@@ -18,7 +18,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross 4 days ago with the gap still widening. Custody banks are rolling over; small size and I'll cover before mid-January earnings.",
-   "last_price": 157.4,
+   "last_price": 157.27000427246094,
    "stop": 166.35
   },
   "NWSA": {
@@ -26,7 +26,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names.",
-   "last_price": 26.59,
+   "last_price": 26.549999237060547,
    "stop": 27.96
   }
  },
@@ -116,6 +116,11 @@
    "date": "2026-12-29",
    "value": 100003.66,
    "spy": 736.15
+  },
+  {
+   "date": "2026-12-30",
+   "value": 100012.77,
+   "spy": 736.7459716796875
   }
  ],
  "notes": [
@@ -124,7 +129,7 @@
    "text": "Washed-out market (S&P below its 200-day, 34% of stocks above theirs), so I cut shorts from 30% to about 18% and tightened the three remaining stops from 15% to about 2.5 ATR (roughly 0.3% account risk each). That's below the usual 4-position minimum on purpose: the fresh, not-yet-oversold candidates I checked either came from setups where shorting won only about 21-26% of the time or lacked enough matching history, so I added nothing. Plan: cover JCI on a close above its 50-day ($141.56, very close), cover STT by Dec 31 ahead of Jan 15 earnings, and cover NWSA above $27.24. I'd add shorts if a rally into falling averages fails and better base rates appear. Data caveat: the latest scan had no sector or earnings data; I used the 3:45 PM scan and company notices instead."
   }
  ],
- "fees": 11.99,
- "borrow_fees": 0.0,
- "borrow_charged_to": "2026-12-29"
+ "fees": 13.47,
+ "borrow_fees": 1.48,
+ "borrow_charged_to": "2026-12-30"
 }
