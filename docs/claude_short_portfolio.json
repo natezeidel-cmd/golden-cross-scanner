@@ -3,14 +3,14 @@
  "start_cash": 100000.0,
  "started": "2026-12-29",
  "spy_start": 735.84,
- "cash": 112056.29197919444,
+ "cash": 112055.30567782458,
  "positions": {
   "JCI": {
    "shares": 42.42381390086969,
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Death cross with a flat 200-day and only 12% off its high, not oversold. Industrials are lagging; cover if the 50-day turns back up.",
-   "last_price": 140.89,
+   "last_price": 140.5500030517578,
    "stop": 149.05
   },
   "NWSA": {
@@ -18,7 +18,7 @@
    "cost": 6000.0,
    "opened": "2026-12-29",
    "thesis": "Crossed today on a gentle, orderly decline (down 7% in 3 months), not a capitulation, so less bounce risk than the deeply oversold names.",
-   "last_price": 26.42,
+   "last_price": 26.280000686645508,
    "stop": 27.96
   }
  },
@@ -130,6 +130,11 @@
    "date": "2026-12-30",
    "value": 100113.07,
    "spy": 730.09
+  },
+  {
+   "date": "2026-12-31",
+   "value": 100158.13,
+   "spy": 728.3900146484375
   }
  ],
  "notes": [
@@ -142,7 +147,7 @@
    "text": "Still washed-out: S&P below its 50- and 200-day lines and only 32% of stocks above their 200-day, down 6 points in a month, so I stay near the low end of the 10-25% range with about 12% short in JCI and NWSA. That is under the 4-position minimum on purpose: of today's fresh crosses, Cigna had a falling 200-day but healthcare leads and that setup won only 21% of the time for shorts; TotalEnergies had the best base rate (47%) but still lost on average, with a rising 200-day in a firm sector. Plan: cover JCI on a close above its 50-day ($141.42, less than 0.5% away) and NWSA above $27.17; NWSA is the weaker hold, as its 200-day is still rising. I'd add if breadth recovers above 35% with the S&P still below its 200-day, or if a lagging-sector stock with a falling 200-day fails at its 50-day line."
   }
  ],
- "fees": 19.41,
- "borrow_fees": 1.48,
- "borrow_charged_to": "2026-12-30"
+ "fees": 20.4,
+ "borrow_fees": 2.47,
+ "borrow_charged_to": "2026-12-31"
 }
