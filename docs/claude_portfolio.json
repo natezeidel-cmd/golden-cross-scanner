@@ -2,14 +2,14 @@
  "start_cash": 100000.0,
  "started": "2026-12-29",
  "spy_start": 735.15,
- "cash": 45928.67688491043,
+ "cash": 46820.81155894779,
  "positions": {
   "XLV": {
    "shares": 55.001002313030064,
    "cost": 9987.082,
    "opened": "2026-12-29",
    "thesis": "Strongest sector trend on the board: healthcare's 50-day average is 11% above its 200-day, and the sector is defensive. Largest position; sell if it breaks its 200-day.",
-   "last_price": 179.4600067138672,
+   "last_price": 179.46,
    "stop": 168.5
   },
   "XLF": {
@@ -17,7 +17,7 @@
    "cost": 9000.0,
    "opened": "2026-12-29",
    "thesis": "Financials are holding above a 200-day average they lead by about 3%, unlike the tech and industrials ETFs. Adds cyclical exposure in a sector whose trend is intact.",
-   "last_price": 54.91999816894531,
+   "last_price": 54.92,
    "stop": 51.9
   },
   "XLP": {
@@ -25,7 +25,7 @@
    "cost": 8000.0,
    "opened": "2026-12-29",
    "thesis": "Staples' 50-day average is 5% above its 200-day and the sector tends to fall less in weak markets. A defensive holding while breadth is poor.",
-   "last_price": 87.87000274658203,
+   "last_price": 87.87,
    "stop": 82.9
   },
   "XLE": {
@@ -33,7 +33,7 @@
    "cost": 7000.0,
    "opened": "2026-12-29",
    "thesis": "Energy is in an uptrend (50-day 4.6% above 200-day) and rose 1.1% on a day SPY fell 0.5%. Adds diversification from the rest of the book.",
-   "last_price": 62.744998931884766,
+   "last_price": 62.74,
    "stop": 56.5
   },
   "NOC": {
@@ -41,7 +41,7 @@
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Defense stock at about 18x earnings, up 15% over roughly three months, about to make a golden cross and still 25% below its high. Sized small ahead of Jan 26 earnings.",
-   "last_price": 584.4099731445312,
+   "last_price": 584.41,
    "stop": 540.0
   },
   "VZ": {
@@ -49,16 +49,8 @@
    "cost": 5000.0,
    "opened": "2026-12-29",
    "thesis": "Under 10x forward earnings with a 5.5% dividend yield, near its high and about to make a golden cross. Kept small as it is up 8% in a month and reports Jan 28.",
-   "last_price": 51.084999084472656,
+   "last_price": 51.08,
    "stop": 46.2
-  },
-  "FDX": {
-   "shares": 15.88511882068878,
-   "cost": 5000.0,
-   "opened": "2026-12-29",
-   "thesis": "Fresh golden cross at 15x forward earnings, with 13% upside to the average analyst target. Small position in a cyclical name; earnings Feb 2.",
-   "last_price": 308.5299987792969,
-   "stop": 288.0
   },
   "MCD": {
    "shares": 17.3238167833137,
@@ -66,8 +58,17 @@
    "opened": "2026-12-30",
    "thesis": "Setup: golden cross today, tagged Best setup/Strong/Recovery, beating the S&P by 30 points over 3 months, 15.5% below its high; base rate is modest (similar signals averaged +1.1 points vs the S&P over 3 months but beat it only 42% of the time). Fit: low-volatility (ATR 1.4%), $1.1B a day traded, first consumer discretionary holding (sector +12 points vs the S&P); funded by half of the SPY sale, so exposure still falls in a washed-out market. Risk: stop 265.53, about 3% under the 200-day (-8%), about 0.4% of the account; sized about half the suggested $9,300 because of the regime and the sharp run-up. Earnings Feb 11, 43 days away. Exit on a death cross, the stop or a broken thesis; break-even stop after a gain of 2x the risk.",
    "spy_open": 730.09,
-   "last_price": 288.1199951171875,
+   "last_price": 288.12,
    "stop": 265.53
+  },
+  "CMCSA": {
+   "shares": 146.41288433382138,
+   "cost": 4000.0,
+   "opened": "2026-12-31",
+   "thesis": "Setup: golden cross today, tagged Best setup/Strong/Recovery, 9% above its 200-day, beating the S&P by 33 points over 3 months, 17% below its high, 7.7x forward earnings, upgraded by Wolfe Research on Dec 8; base rate is modest (+1.1 points vs the S&P over 3 months, but beat it only 42% of the time). Fit: replaces the weak FDX position with a smaller one, so exposure falls slightly in a washed-out market; communications reaches about 9% of the account, and it overlaps with VZ (telecom, both report Jan 28), so I count them as one theme. Risk: stop 24.23, 5 ATR and about 3% under the 200-day (-11%), about 0.45% of the account; sized below the suggested $6,600 because of the regime and the VZ overlap. Earnings Jan 28, 28 days away; review size within 5 trading days of it. Exit on a death cross, the stop or a broken thesis; break-even stop after a gain of 2x the risk.",
+   "spy_open": 722.76,
+   "last_price": 27.32,
+   "stop": 24.23
   }
  },
  "trades": [
@@ -187,6 +188,34 @@
    "fee": 5.0,
    "stop": 265.53,
    "reason": "Setup: golden cross today, tagged Best setup/Strong/Recovery, beating the S&P by 30 points over 3 months, 15.5% below its high; base rate is modest (similar signals averaged +1.1 points vs the S&P over 3 months but beat it only 42% of the time). Fit: low-volatility (ATR 1.4%), $1.1B a day traded, first consumer discretionary holding (sector +12 points vs the S&P); funded by half of the SPY sale, so exposure still falls in a washed-out market. Risk: stop 265.53, about 3% under the 200-day (-8%), about 0.4% of the account; sized about half the suggested $9,300 because of the regime and the sharp run-up. Earnings Feb 11, 43 days away. Exit on a death cross, the stop or a broken thesis; break-even stop after a gain of 2x the risk."
+  },
+  {
+   "date": "2026-12-31",
+   "ticker": "FDX",
+   "side": "SELL",
+   "shares": 15.8851,
+   "price": 308.53,
+   "value": 4901.04,
+   "fee": 4.9,
+   "pnl": -108.87,
+   "ret_pct": -2.18,
+   "opened": "2026-12-29",
+   "held_days": 2,
+   "spy_ret_pct": null,
+   "stopped": false,
+   "reason": "Thesis broken: I bought a fresh golden cross, but the price is now 0.6% below the 200-day, the averages are only 0.2% apart and the scan tags the cross Weak, a group that fell back about 29% of the time in the 10-year study. Industrials ETF is also below its 200-day. Early, after two days and before the 288 stop, but the playbook says avoid Weak crosses and exit when the reason for owning is gone.",
+   "lesson": "An entry error more than bad luck: I bought it for a low P/E and a fresh cross without weighing cross quality, on day one in a washed-out market. A narrow cross with price sitting on the 200-day has no cushion, so a 2% dip was enough to break the trend. Next time check the Strong/Weak tag and the distance above the 200-day before looking at valuation."
+  },
+  {
+   "date": "2026-12-31",
+   "ticker": "CMCSA",
+   "side": "BUY",
+   "shares": 146.4129,
+   "price": 27.32,
+   "value": 4000.0,
+   "fee": 4.0,
+   "stop": 24.23,
+   "reason": "Setup: golden cross today, tagged Best setup/Strong/Recovery, 9% above its 200-day, beating the S&P by 33 points over 3 months, 17% below its high, 7.7x forward earnings, upgraded by Wolfe Research on Dec 8; base rate is modest (+1.1 points vs the S&P over 3 months, but beat it only 42% of the time). Fit: replaces the weak FDX position with a smaller one, so exposure falls slightly in a washed-out market; communications reaches about 9% of the account, and it overlaps with VZ (telecom, both report Jan 28), so I count them as one theme. Risk: stop 24.23, 5 ATR and about 3% under the 200-day (-11%), about 0.45% of the account; sized below the suggested $6,600 because of the regime and the VZ overlap. Earnings Jan 28, 28 days away; review size within 5 trading days of it. Exit on a death cross, the stop or a broken thesis; break-even stop after a gain of 2x the risk."
   }
  ],
  "history": [
@@ -202,8 +231,8 @@
   },
   {
    "date": "2026-12-31",
-   "value": 99370.0,
-   "spy": 722.7550048828125
+   "value": 99360.05,
+   "spy": 722.76
   }
  ],
  "notes": [
@@ -214,8 +243,12 @@
   {
    "date": "2026-12-30",
    "text": "Washed-out market with breadth still falling (32.3% of stocks above their 200-day), so I took one step down from 59% to about 54% invested: sold SPY, which is below both its averages, and put half the money into McDonald's, a fresh Best setup in a leading sector. The other seven holdings and their stops are unchanged after two days; I'm not widening the tighter stops, so some may exit early. I'd add if the S&P reclaims its 200-day (about 738) with breadth rising, and step down toward 40% if breadth falls below about 30% or the sector ETFs start losing their 200-days."
+  },
+  {
+   "date": "2026-12-31",
+   "text": "Washed-out market with breadth still slipping (30.9% of stocks above their 200-day), so I kept the book near 53% invested: sold FedEx, a Weak cross already back under its 200-day, and put a smaller amount into Comcast, a fresh Best setup. Three days in, the account is down 0.6% against 1.7% for the S&P and about 1.5% for the mechanical strategy, but all three closed trades were small losses (0 for 3), two of them from poor day-one entries, and the lead comes mostly from holding cash. I'd add if the S&P reclaims its 200-day (about 738) with breadth rising, and step down toward 40% if breadth falls below about 30% or the sector ETFs lose their 200-days; financials are closest, less than 1% above theirs."
   }
  ],
  "kind": "long",
- "fees": 18.95
+ "fees": 27.85
 }
